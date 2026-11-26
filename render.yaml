@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: validador-layout-cnab
+    runtime: docker
+    plan: free
+    region: ohio
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: DATA_DIR
+        value: /app/dados_local

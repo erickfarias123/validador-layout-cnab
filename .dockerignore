@@ -1,0 +1,8 @@
+.git
+.gitignore
+bin/
+*.class
+build_classes/
+*.log
+README.md
+start_web.bat

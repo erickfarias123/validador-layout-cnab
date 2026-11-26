@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Validador ERP SOUL MV — Portal Corporativo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-dark: #0a192f;
+      --sidebar-bg: #071326;
+      --sidebar-card: #0d223f;
+      --sidebar-border: #1a365d;
+      --sidebar-text: #e2e8f0;
+      --sidebar-muted: #94a3b8;
+      --accent-blue: #0088ff;
+      --accent-cyan: #00d2ff;
+      --accent-glow: rgba(0, 136, 255, 0.25);
+      
+      --main-bg: #f4f6fa;
+      --main-card: #ffffff;
+      --main-border: #dee2eb;
+      --main-text: #1e293b;
+      --primary: #123a73;
+      --success: #10955d;
+      --danger: #e11d48;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { display: flex; height: 100vh; overflow: hidden; background: var(--main-bg); color: var(--main-text); }
+
+    /* =========================================================
+       SIDEBAR ESTILO GESTÃO DE PROJETOS (IMAGE 1)
+       ========================================================= */
+    aside.sidebar {
+      width: 300px;
+      min-width: 300px;
+      background: linear-gradient(180deg, #071326 0%, #0a192f 100%);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--sidebar-border);
+      position: relative;
+      user-select: none;
+      z-index: 10;
+    }
+
+    /* Topo do Perfil com Logo Σ> */
+    .sidebar-header {
+      padding: 1.5rem 1.25rem 1.25rem 1.25rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+    }
+    .collapse-btn {
+      position: absolute;
+      top: 1.2rem;
+      right: 1rem;
+      color: var(--sidebar-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      background: none;
+      border: none;
+    }
+    .collapse-btn:hover { color: white; }
+    
+    .brand-logo-svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+      filter: drop-shadow(0 0 10px rgba(0, 210, 255, 0.45));
+    }
+.brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0,136,255,0.2) 0%, rgba(0,210,255,0.1) 100%);
+      border: 1px solid rgba(0,210,255,0.3);
+      color: var(--accent-cyan);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+    .user-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: white;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .user-role-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: rgba(0, 136, 255, 0.15);
+      border: 1px solid rgba(0, 136, 255, 0.4);
+      color: #38bdf8;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    /* Menu Navegação */
+    .sidebar-menu {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 0.9rem;
+    }
+    .sidebar-menu::-webkit-scrollbar { width: 4px; }
+    .sidebar-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    /* Botão Dashboard Ativo com Glow */
+    .nav-item-active {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(0,136,255,0.2) 0%, rgba(0,136,255,0.08) 100%);
+      border: 1px solid var(--accent-blue);
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: all 0.2s;
+    }
+    .nav-item-active:hover {
+      background: linear-gradient(90deg, rgba(0,136,255,0.3) 0%, rgba(0,136,255,0.15) 100%);
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sidebar-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin: 1rem 0.4rem 0.6rem 0.4rem;
+    }
+
+    /* Categorias Expansíveis (Regional Norte / Nordeste) */
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.5rem;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+    .group-header:hover { color: white; background: rgba(255,255,255,0.04); }
+    .group-header .arrow { font-size: 0.7rem; color: var(--sidebar-muted); transition: transform 0.2s; }
+    .group-header.open .arrow { transform: rotate(180deg); }
+
+    .group-items {
+      padding-left: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-left: 2px solid rgba(255,255,255,0.08);
+      margin-left: 0.8rem;
+    }
+    .nav-subitem {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.6rem;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 2px 0;
+      transition: 0.15s;
+    }
+    .nav-subitem:hover { color: #f8fafc; background: rgba(255,255,255,0.05); }
+    .nav-subitem.active {
+      color: #38bdf8;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .nav-subitem .sub-arrow { font-size: 0.65rem; color: var(--sidebar-muted); }
+
+    /* Botão Pontilhado + Novo Projeto / Arquivo */
+    .btn-dashed-new {
+      width: 100%;
+      border: 1px dashed rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.02);
+      color: #94a3b8;
+      padding: 0.6rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      margin: 0.8rem 0;
+      transition: 0.2s;
+    }
+    .btn-dashed-new:hover {
+      border-color: var(--accent-blue);
+      color: #38bdf8;
+      background: rgba(0, 136, 255, 0.05);
+    }
+
+    /* Rodapé da Sidebar: Perguntar à IA, Status Reports, Modo Escuro */
+    .sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .footer-action-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: 0.15s;
+    }
+    .footer-action-item:hover { color: white; }
+    .footer-action-item.ai-text { color: #818cf8; font-weight: 600; }
+    .footer-action-item.report-text { color: #34d399; font-weight: 600; }
+    .footer-action-item.theme-toggle { color: #94a3b8; justify-content: center; margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.05); }
+
+    /* =========================================================
+       ÁREA PRINCIPAL DE CONTEÚDO (DIREITA)
+       ========================================================= */
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: var(--main-bg);
+    }
+
+    .main-top-bar {
+      background: white;
+      border-bottom: 1px solid var(--main-border);
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .main-title-wrap h2 { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+    .main-title-wrap p { font-size: 0.78rem; color: var(--main-text); opacity: 0.7; }
+
+    main.page-body {
+      padding: 1.8rem 2.2rem;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--main-card);
+      border: 1px solid var(--main-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--accent-blue);
+      background: #f8fbff;
+      border-radius: 10px;
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .dropzone:hover { background: #edf5ff; border-color: var(--primary); }
+    .dropzone p { color: #64748b; margin-top: 8px; font-size: 0.85rem; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--main-border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-label { font-size: 0.72rem; color: #64748b; text-transform: uppercase; font-weight: 600; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .stat-desc { font-size: 0.75rem; color: #64748b; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 1rem; }
+    th { background: #f1f5f9; padding: 10px 12px; text-align: left; font-weight: 700; color: #1e293b; border-bottom: 2px solid var(--main-border); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--main-border); }
+    tr:hover td { background: #f8fafc; }
+
+    .badge-erro { background: #fee2e2; color: var(--danger); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+    .badge-alerta { background: #fef3c7; color: var(--warning); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+    .badge-sucesso { background: #dcfce7; color: var(--success); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+
+    .btn-action {
+      background: var(--accent-blue);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-action:hover { background: #0066b8; }
+    .btn-secondary {
+      background: white;
+      color: #334155;
+      border: 1px solid var(--main-border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-secondary:hover { background: #f1f5f9; border-color: #cbd5e1; }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.55);
+      display: none; justify-content: center; align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+    .modal-box {
+      background: white;
+      border-radius: 14px;
+      max-width: 880px; width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 1.8rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #1e293b; margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--main-border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    .form-control:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(0,136,255,0.15); }
+    .alert-box { padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem; display: none; }
+    .alert-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; }
+
+    /* Tela de Login Centralizada */
+    .login-wrapper {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(135deg, #071326 0%, #0a192f 100%);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 9999;
+    }
+    .auth-container {
+      width: 440px;
+      background: white;
+      border-radius: 16px;
+      padding: 2.2rem;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+      text-align: left;
+    }
+    .auth-header { text-align: center; margin-bottom: 1.5rem; }
+    .auth-header h2 { font-size: 1.35rem; color: var(--primary); font-weight: 700; }
+    .auth-header p { font-size: 0.85rem; color: #64748b; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       TELA DE LOGIN CENTRALIZADA COM BLOQUEIO COMPLETO
+       ========================================================= -->
+  <div id="view-login" class="login-wrapper">
+    <div class="auth-container">
+      <div class="auth-header">
+        <div class="brand-logo-svg" style="display:flex; justify-content:center; margin-bottom:14px">
+        <svg width="52" height="52" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#08203e" stroke="#00d2ff" stroke-width="2" stroke-opacity="0.8"/>
+          <path d="M13 15H24.5V18.2H17.8L21.5 24L17.8 29.8H24.5V33H13L18 24L13 15Z" fill="#00d2ff"/>
+          <path d="M26 15L34.5 24L26 33H29.8L37.5 24L29.8 15H26Z" fill="#00d2ff"/>
+        </svg>
+      </div>
+        <h2>Validador ERP SOUL MV</h2>
+        <p>Portal Corporativo & Gestão de Projetos</p>
+      </div>
+      <div id="login-error" class="alert-box alert-danger"></div>
+      <form onsubmit="fazerLoginWeb(event)">
+        <div class="form-group">
+          <label>Usuário de Rede / Windows:</label>
+          <input type="text" id="inp-user" class="form-control" placeholder="Ex: erick.farias" required>
+        </div>
+        <div class="form-group">
+          <label>Senha do Validador:</label>
+          <input type="password" id="inp-pass" class="form-control" placeholder="Digite sua senha" required>
+          <small style="color:#64748b; font-size:0.75rem; margin-top:4px; display:block;">No primeiro acesso, a senha inicial é o seu usuário de rede.</small>
+        </div>
+        <button type="submit" class="btn-action" style="width:100%; justify-content:center; padding:11px; font-size:0.95rem; margin-top:8px;">ENTRAR NO VALIDADOR ➔</button>
+        <div style="text-align:center; margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0">
+          <p style="font-size:0.8rem; color:#64748b">Ainda não tem cadastro ou acesso liberado?</p>
+          <button type="button" class="btn-secondary" style="width:100%; justify-content:center; margin-top:8px" onclick="abrirModalSolicitarAcesso()">📩 Solicitar Acesso para Erick Farias</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SIDEBAR PADRÃO GESTÃO DE PROJETOS (IMAGE 1)
+       ========================================================= -->
+  <aside id="sidebar-app" class="sidebar">
+    <!-- Topo Perfil -->
+    <div class="sidebar-header">
+      <button class="collapse-btn" title="Recolher Menu">«</button>
+      <div class="brand-logo-svg">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#08203e" stroke="#00d2ff" stroke-width="2" stroke-opacity="0.8"/>
+          <!-- Σ (Sigma) -->
+          <path d="M13 15H24.5V18.2H17.8L21.5 24L17.8 29.8H24.5V33H13L18 24L13 15Z" fill="#00d2ff"/>
+          <!-- > (Chevron) -->
+          <path d="M26 15L34.5 24L26 33H29.8L37.5 24L29.8 15H26Z" fill="#00d2ff"/>
+        </svg>
+      </div>
+      <div class="user-name" id="side-user-name">ERICK FARIAS</div>
+      <div class="user-role-badge" id="side-user-role">ADMINISTRADOR</div>
+    </div>
+
+    <!-- Menu Navegação -->
+    <div class="sidebar-menu">
+      <div class="nav-item-active" onclick="switchTab('novidades')">
+        <span style="font-size:1.1rem">📊</span>
+        <span>Dashboard / Novidades</span>
+      </div>
+
+      <div class="section-title">MEUS PROJETOS & VALIDAÇÕES</div>
+
+      <!-- Regional Norte / CNAB -->
+      <div class="group-header open" onclick="toggleGroup(this)">
+        <span>🏦 Remessa Bancária CNAB</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="group-items">
+        <div class="nav-subitem" onclick="switchTab('cnab')">
+          <span>📁 Validação de Remessa</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+        <div class="nav-subitem" onclick="switchTab('manuais')">
+          <span>📄 Manual do Banco (PDF)</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+        <div class="nav-subitem" onclick="abrirModalGeradorSql()">
+          <span>⚡ Carga SQL (O_GERA_LAYOUT)</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+      </div>
+
+      <!-- Contabilidade & Folha -->
+      <div class="group-header open" onclick="toggleGroup(this)">
+        <span>⚖️ Contabilidade & Folha</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="group-items">
+        <div class="nav-subitem" onclick="switchTab('contabil')">
+          <span>📁 Folha 136 Posições (O_PAGAMENTO)</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+      </div>
+
+      <!-- Novo Menu: Financeiro -->
+      <div class="group-header open" onclick="toggleGroup(this)">
+        <span>💰 Financeiro</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="group-items">
+        <div class="nav-subitem" onclick="abrirModuloEmDesenvolvimento('Contas a Pagar')">
+          <span>📁 Contas a Pagar</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+        <div class="nav-subitem" onclick="abrirModuloEmDesenvolvimento('Contas a Receber')">
+          <span>📁 Contas a Receber</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+        <div class="nav-subitem" onclick="abrirModuloEmDesenvolvimento('Caixa / Tesouraria')">
+          <span>📁 Caixa / Tesouraria</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+      </div>
+
+      <!-- Novo Menu: Custos -->
+      <div class="group-header open" onclick="toggleGroup(this)">
+        <span>📊 Custos</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="group-items">
+        <div class="nav-subitem" onclick="abrirModuloEmDesenvolvimento('Custos Hospitalares')">
+          <span>📁 Importação de Custos</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+      </div>
+
+      <!-- Novo Menu: Patrimônio -->
+      <div class="group-header open" onclick="toggleGroup(this)">
+        <span>🏢 Patrimônio</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="group-items">
+        <div class="nav-subitem" onclick="abrirModuloEmDesenvolvimento('Patrimônio / Bens')">
+          <span>📁 Importação de Bens & Patrimônio</span>
+          <span class="sub-arrow">▶</span>
+        </div>
+      </div>
+
+      <!-- Botão Pontilhado + Novo Projeto -->
+      <button class="btn-dashed-new" onclick="switchTab('cnab')">+ Nova Validação de Arquivo</button>
+
+      <!-- Seção Admin Exclusiva -->
+      <div id="side-admin-section" style="display:none">
+        <div class="section-title">ADMINISTRAÇÃO & GESTÃO</div>
+        <div class="group-header open" onclick="toggleGroup(this)">
+          <span>⚙️ Gestão de Acessos</span>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="group-items">
+          <div class="nav-subitem" onclick="switchTab('admin')">
+            <span>👥 Usuários e Permissões</span>
+            <span class="sub-arrow">▶</span>
+          </div>
+          <div class="nav-subitem" onclick="switchTab('admin')">
+            <span>📩 Solicitações Pendentes</span>
+            <span class="sub-arrow">▶</span>
+          </div>
+          <div class="nav-subitem" onclick="switchTab('admin')">
+            <span>💡 Sugestões Homologadas</span>
+            <span class="sub-arrow">▶</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rodapé Sidebar -->
+    <div class="sidebar-footer">
+      <div class="footer-action-item ai-text" onclick="abrirModalPerguntarIA()">
+        <span>💬</span>
+        <span>Perguntar à IA</span>
+      </div>
+      <div class="footer-action-item report-text" onclick="switchTab('sugestao')">
+        <span>📷</span>
+        <span>Histórico de Sugestões / Status</span>
+      </div>
+      <div class="footer-action-item theme-toggle" onclick="fazerLogoutWeb()">
+        <span>🚪</span>
+        <span>Sair da Sessão</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       CONTEÚDO PRINCIPAL (DIREITA)
+       ========================================================= -->
+  <div class="content-area">
+    <div class="main-top-bar">
+      <div class="main-title-wrap">
+        <h2 id="top-bar-title">Painel de Novidades da Versão</h2>
+        <p id="top-bar-sub">Portal Integrado ao SOUL MV • Versão v3.2.0 • Execução Local Segura</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center">
+        <button class="btn-secondary" style="font-size:0.8rem; padding:6px 12px" onclick="checarAtualizacaoWeb(true)">🔄 Verificar Atualização</button>
+        <span class="badge-sucesso" id="header-status-badge">● Sistema Online</span>
+      </div>
+    </div>
+
+    <main class="page-body">
+      <!-- ABA 1: NOVIDADES DA VERSÃO -->
+      <section id="tab-novidades">
+        <div id="card-update-alert" class="card" style="display:none; border-left:5px solid var(--success); background:#f0fdf4">
+          <div class="card-title" style="color:var(--success); justify-content:space-between">
+            <span id="txt-update-title">⚡ Nova Versão Disponível para Atualização!</span>
+            <button class="btn-action" style="background:var(--success)" onclick="aplicarAtualizacaoWeb()">Atualizar Agora</button>
+          </div>
+          <p id="txt-update-desc" style="font-size:0.9rem; color:var(--main-text); line-height:1.5"></p>
+        </div>
+
+        <div class="card" style="border-left:5px solid var(--primary)">
+          <div class="card-title">✨ Bem-vindo ao Validador ERP SOUL MV (Padrão Gestão de Projetos)</div>
+          <ul style="line-height:1.9; margin-left:1.5rem; font-size:0.95rem">
+            <li><b>Novo Design Corporativo Integrado:</b> Painel lateral escuro idêntico ao modelo de gestão de projetos (Logo Σ&gt;, Meus Projetos, Regionais e ações de IA no rodapé).</li>
+            <li><b>Execução 100% Automática:</b> O validador abre com duplo clique no executável silencioso, sobe o serviço local e abre imediatamente o navegador na tela inicial.</li>
+            <li><b>Gerador de SQL Integrado com O_GERA_LAYOUT_AUTOMATICO:</b> Geração fiel dos scripts oficiais de carga do DBAMV com tabelas temporárias, joins e flags J-52 PIX.</li>
+            <li><b>Validações do Java 100% Integradas:</b> Toda a conferência de CNAB (BB, Itaú, Santander, Bradesco, Caixa, Sicoob), folha 136 posições e partidas contábeis roda pelo motor oficial Java.</li>
+          </ul>
+          <div style="margin-top:1.5rem">
+            <button class="btn-action" onclick="switchTab('cnab')">Prosseguir para Validação de Remessa ➔</button>
+          </div>
+        </div>
+      </section>
+
+      
+      <!-- ABA: CENTRAL DE MANUAIS OFICIAIS PDF -->
+      <section id="tab-manuais" style="display:none">
+        <div class="card">
+          <div class="card-title">📕 Central de Manuais Oficiais CNAB — Selecione o Banco Desejado</div>
+          <p style="font-size:0.88rem; color:#64748b; margin-bottom:1.5rem">
+            Selecione qualquer instituição financeira abaixo para visualizar e baixar o manual PDF técnico oficial homologado pela FEBRABAN e SOUL MV.
+          </p>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1rem;">
+            <!-- BB -->
+            <div class="card" style="margin:0; border:1px solid #cbd5e1; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <b style="font-size:1.05rem; color:var(--primary)">Banco do Brasil (001)</b>
+                <p style="font-size:0.8rem; color:#64748b; margin:6px 0 12px 0">Manual BB Pagamentos CNAB 240 (v087)</p>
+                <div style="font-size:0.75rem; color:#475569; background:#f8fafc; padding:8px; border-radius:6px; line-height:1.4">
+                  • Convênio de 7 ou 9 dígitos (colunas 33-41 ou 33-43)<br>
+                  • Remessa padrão ANSI sem caracteres especiais
+                </div>
+              </div>
+              <button class="btn-action" style="margin-top:14px; width:100%; justify-content:center" onclick="window.open('/api/manuais/download?banco=001')">📥 Baixar Manual BB (PDF)</button>
+            </div>
+
+            <!-- Santander -->
+            <div class="card" style="margin:0; border:1px solid #cbd5e1; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <b style="font-size:1.05rem; color:var(--primary)">Santander (033)</b>
+                <p style="font-size:0.8rem; color:#64748b; margin:6px 0 12px 0">Manual Santander Fornecedores CNAB 240</p>
+                <div style="font-size:0.75rem; color:#475569; background:#f8fafc; padding:8px; border-radius:6px; line-height:1.4">
+                  • Agência 5 dígitos (24-28) e Conta 12 dígitos (30-41)<br>
+                  • Segmento J-52 PIX com QR Code / TXID
+                </div>
+              </div>
+              <button class="btn-action" style="margin-top:14px; width:100%; justify-content:center" onclick="window.open('/api/manuais/download?banco=033')">📥 Baixar Manual Santander (PDF)</button>
+            </div>
+
+            <!-- Itaú -->
+            <div class="card" style="margin:0; border:1px solid #cbd5e1; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <b style="font-size:1.05rem; color:var(--primary)">Itaú Unibanco (341)</b>
+                <p style="font-size:0.8rem; color:#64748b; margin:6px 0 12px 0">Manual SISPAG Itaú CNAB 240 (v085)</p>
+                <div style="font-size:0.75rem; color:#475569; background:#f8fafc; padding:8px; border-radius:6px; line-height:1.4">
+                  • Pagamento Fornecedores e Salários<br>
+                  • Agência 4 dígitos + Conta 5 dígitos
+                </div>
+              </div>
+              <button class="btn-action" style="margin-top:14px; width:100%; justify-content:center" onclick="window.open('/api/manuais/download?banco=341')">📥 Baixar Manual Itaú (PDF)</button>
+            </div>
+
+            <!-- Bradesco -->
+            <div class="card" style="margin:0; border:1px solid #cbd5e1; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <b style="font-size:1.05rem; color:var(--primary)">Bradesco (237)</b>
+                <p style="font-size:0.8rem; color:#64748b; margin:6px 0 12px 0">Manual BRADESCO Multipag CNAB 240</p>
+                <div style="font-size:0.75rem; color:#475569; background:#f8fafc; padding:8px; border-radius:6px; line-height:1.4">
+                  • Multipagamento com módulo 11 de agência/conta<br>
+                  • Pagamento de Tributos e Concessionárias (Seg O)
+                </div>
+              </div>
+              <button class="btn-action" style="margin-top:14px; width:100%; justify-content:center" onclick="window.open('/api/manuais/download?banco=237')">📥 Baixar Manual Bradesco (PDF)</button>
+            </div>
+
+            <!-- Caixa -->
+            <div class="card" style="margin:0; border:1px solid #cbd5e1; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <b style="font-size:1.05rem; color:var(--primary)">Caixa Econômica (104)</b>
+                <p style="font-size:0.8rem; color:#64748b; margin:6px 0 12px 0">Manual CAIXA CNAB 240 (37.270 v029)</p>
+                <div style="font-size:0.75rem; color:#475569; background:#f8fafc; padding:8px; border-radius:6px; line-height:1.4">
+                  • Convênio Caixa e Operação de Conta<br>
+                  • Pagamento Eletrônico Caixa
+                </div>
+              </div>
+              <button class="btn-action" style="margin-top:14px; width:100%; justify-content:center" onclick="window.open('/api/manuais/download?banco=104')">📥 Baixar Manual Caixa (PDF)</button>
+            </div>
+
+            <!-- Sicoob -->
+            <div class="card" style="margin:0; border:1px solid #cbd5e1; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <b style="font-size:1.05rem; color:var(--primary)">Sicoob (756)</b>
+                <p style="font-size:0.8rem; color:#64748b; margin:6px 0 12px 0">Manual Sicoob Pagamentos CNAB 240</p>
+                <div style="font-size:0.75rem; color:#475569; background:#f8fafc; padding:8px; border-radius:6px; line-height:1.4">
+                  • Cooperativa de Crédito Sicoob Pagamentos<br>
+                  • Código de Cooperativa e Conta Corrente
+                </div>
+              </div>
+              <button class="btn-action" style="margin-top:14px; width:100%; justify-content:center" onclick="window.open('/api/manuais/download?banco=756')">📥 Baixar Manual Sicoob (PDF)</button>
+            </div>
+
+            <!-- Sicredi -->
+            <div class="card" style="margin:0; border:1px solid #cbd5e1; display:flex; flex-direction:column; justify-content:space-between">
+              <div>
+                <b style="font-size:1.05rem; color:var(--primary)">Sicredi (748)</b>
+                <p style="font-size:0.8rem; color:#64748b; margin:6px 0 12px 0">Manual Sicredi Pagamentos CNAB 240</p>
+                <div style="font-size:0.75rem; color:#475569; background:#f8fafc; padding:8px; border-radius:6px; line-height:1.4">
+                  • Sistema de Crédito Sicredi Pagamentos<br>
+                  • Padrão FEBRABAN 240
+                </div>
+              </div>
+              <button class="btn-action" style="margin-top:14px; width:100%; justify-content:center" onclick="window.open('/api/manuais/download?banco=748')">📥 Baixar Manual Sicredi (PDF)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: VALIDAÇÃO CNAB -->
+      <section id="tab-cnab" style="display:none">
+        <div class="card">
+          <div class="card-title">Validação de Remessa Bancária CNAB 240 / 400</div>
+          <div style="display:flex; gap:8px; margin-bottom:14px">
+            <button class="btn-secondary" onclick="baixarManualWeb()">📕 Salvar Manual Oficial (PDF)</button>
+            <button class="btn-secondary" onclick="abrirModalGeradorSql()">⚡ Gerar Carga SQL (O_GERA_LAYOUT)</button>
+          </div>
+          <div class="dropzone" onclick="document.getElementById('file-cnab').click()">
+            <input type="file" id="file-cnab" style="display:none" onchange="processarCnab(this.files[0])">
+            <div style="font-size:2.4rem">📂</div>
+            <b>Arraste ou clique para selecionar o arquivo de remessa (.REM / .TXT)</b>
+            <p>Detecção automática: Banco do Brasil, Itaú, Bradesco, Caixa, Santander, Sicoob e Sicredi</p>
+          </div>
+        </div>
+
+        <div id="resumo-cnab" style="display:none">
+          <div class="stats-row">
+            <div class="stat-card"><span class="stat-label">Banco Detectado</span><span class="stat-value" id="st-banco">-</span><span class="stat-desc" id="st-banco-cod"></span></div>
+            <div class="stat-card"><span class="stat-label">Total Pagamentos</span><span class="stat-value" id="st-qtd">0</span><span class="stat-desc" id="st-comp"></span></div>
+            <div class="stat-card"><span class="stat-label">Valor Total do Lote</span><span class="stat-value" id="st-valor">R$ 0,00</span><span class="stat-desc">Somatória de créditos</span></div>
+            <div class="stat-card"><span class="stat-label">Status Auditoria</span><span class="stat-value" id="st-status">-</span><span class="stat-desc" id="st-status-desc"></span></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="justify-content:space-between">
+              <span>Inconsistências e Divergências Encontradas</span>
+              <button class="btn-action" onclick="exportarRelatorioWeb()">📄 Exportar Relatório</button>
+            </div>
+            <table id="tbl-cnab">
+              <thead><tr><th>Tipo</th><th>Linha</th><th>Segmento</th><th>Posição</th><th>Campo</th><th>Encontrado</th><th>Esperado no Manual</th><th>Ação</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: IMPORTAÇÃO CONTÁBIL -->
+      <section id="tab-contabil" style="display:none">
+        <div class="card">
+          <div class="card-title">Validação de Importação Contábil e Financeiro</div>
+          <div style="margin-bottom:12px; display:flex; gap:10px; align-items:center">
+            <label style="font-size:0.85rem; font-weight:600">Tipo de Layout:</label>
+            <select id="cb-tipo-importacao" class="form-control" style="max-width:440px" onchange="aoMudarTipoImportacao(this.value)">
+              <option value="folha">Folha de Pagamento - Contabilidade (136 posições - O_PAGAMENTO)</option>
+              <option value="bloqueado">Contas a Pagar (Em desenvolvimento / Aguardando layout)</option>
+              <option value="bloqueado">Contas a Receber (Em desenvolvimento / Aguardando layout)</option>
+              <option value="bloqueado">Fornecedores (Em desenvolvimento / Aguardando layout)</option>
+              <option value="bloqueado">Caixa (Em desenvolvimento / Aguardando layout)</option>
+              <option value="bloqueado">Custos (Em desenvolvimento / Aguardando layout)</option>
+              <option value="bloqueado">Patrimônio (Em desenvolvimento / Aguardando layout)</option>
+            </select>
+          </div>
+          <div class="dropzone" onclick="document.getElementById('file-contabil').click()">
+            <input type="file" id="file-contabil" style="display:none" onchange="processarContabil(this.files[0])">
+            <div style="font-size:2.4rem">⚖️</div>
+            <b>Arraste ou clique para carregar o arquivo contábil ou folha de pagamento</b>
+            <p>Validação de posições, regras do SOUL MV e batimento de Débito x Crédito</p>
+          </div>
+        </div>
+        <div id="resumo-contabil" style="display:none">
+          <div class="stats-row">
+            <div class="stat-card"><span class="stat-label">Linhas com Sucesso</span><span class="stat-value" id="st-ct-validas" style="color:var(--success)">0</span><span class="stat-desc">Prontas para ERP</span></div>
+            <div class="stat-card"><span class="stat-label">Erros Impeditivos</span><span class="stat-value" id="st-ct-erros" style="color:var(--danger)">0</span><span class="stat-desc">Bloqueiam SOUL MV</span></div>
+            <div class="stat-card"><span class="stat-label">Total Débito</span><span class="stat-value" id="st-ct-deb">R$ 0,00</span><span class="stat-desc">Partidas devedoras</span></div>
+            <div class="stat-card"><span class="stat-label">Total Crédito</span><span class="stat-value" id="st-ct-cred">R$ 0,00</span><span class="stat-desc">Partidas credoras</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Tabela de Inconsistências Contábeis</div>
+            <table id="tbl-contabil">
+              <thead><tr><th>Linha</th><th>Posição</th><th>Campo</th><th>Tipo</th><th>Encontrado</th><th>Esperado</th><th>Orientação</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: CANAL DE SUGESTÃO -->
+      <section id="tab-sugestao" style="display:none">
+        <div class="card">
+          <div class="card-title">💡 Canal de Sugestões e Melhorias dos Usuários</div>
+          <form onsubmit="enviarSugestaoWeb(event)">
+            <div class="form-group">
+              <label>Módulo:</label>
+              <select id="sug-modulo" class="form-control">
+                <option>Validação de Remessa CNAB (Bancos)</option>
+                <option>Importação Contábil e Financeiro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Subtipo / Banco / Layout:</label>
+              <input type="text" id="sug-subtipo" class="form-control" placeholder="Ex: Santander, Banco do Brasil, Folha 136" required>
+            </div>
+            <div class="form-group">
+              <label>Descrição da Sugestão / Melhoria:</label>
+              <textarea id="sug-desc" class="form-control" rows="4" placeholder="Descreva detalhadamente a melhoria ou ajuste desejado..." required></textarea>
+            </div>
+            <button type="submit" class="btn-action">Enviar Sugestão para Erick Farias</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 5: PAINEL ADMIN (SÓ VISÍVEL PARA ADMIN) -->
+      <section id="tab-admin" style="display:none">
+        <div class="card">
+          <div class="card-title">⚙️ Painel de Gestão e Auditoria — Administrador (Erick Farias)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px 0">
+            <h4 style="color:var(--primary); margin:0">👥 Gestão de Usuários e Perfis</h4>
+            <button class="btn-action" onclick="abrirModalNovoUsuario()">+ Cadastrar Novo Usuário</button>
+          </div>
+          <table id="tbl-admin-users">
+            <thead><tr><th>Usuário</th><th>Nome Completo</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <h4 style="color:var(--primary); margin:24px 0 8px 0">📩 Solicitações de Acesso Pendentes</h4>
+          <table id="tbl-admin-solic">
+            <thead><tr><th>Usuário</th><th>Dados (Data / E-mail Corporativo / Nome)</th><th>Ação</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <h4 style="color:var(--primary); margin:24px 0 8px 0">💡 Análise de Sugestões dos Usuários</h4>
+          <table id="tbl-admin-sug">
+            <thead><tr><th>Data</th><th>Usuário</th><th>Módulo / Subtipo</th><th>Descrição</th><th>Status</th><th>Decisão</th><th>Parecer Admin</th><th>Ação</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL GERADOR SQL BASEADO EM O_GERA_LAYOUT_AUTOMATICO -->
+  <div id="modal-sql" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="color:var(--primary); margin-bottom:10px">⚡ Gerador de Carga SQL (Script O_GERA_LAYOUT_AUTOMATICO)</h3>
+      <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px">
+        Gera o script SQL oficial para criação das tabelas DBAMV.LAYOUT_ARQUIVO, REG_LAYOUT_ARQUIVO e LIGAÇÃO do FIEA.
+      </p>
+      <div class="form-group">
+        <label>Selecione o Layout / Banco:</label>
+        <select id="sql-banco" class="form-control">
+          <option value="033">Santander (033) - Santander Pagamentos CNAB 240 (Validado O_GERA_LAYOUT)</option>
+          <option value="341">Itaú (341) - Itaú Sispag Pagamentos CNAB 240</option>
+          <option value="001">Banco do Brasil (001) - BB Pagamentos CNAB 240</option>
+          <option value="237">Bradesco (237) - Bradesco Multipag CNAB 240</option>
+          <option value="104">Caixa Econômica (104) - Caixa Pagamentos CNAB 240</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:12px; margin-bottom:16px">
+        <label style="font-size:0.85rem"><input type="checkbox" id="sql-j52" checked> Incluir Sub-segmento J-52 (PIX/CIP)</label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px">
+        <button class="btn-secondary" onclick="document.getElementById('modal-sql').style.display='none'">Cancelar</button>
+        <button class="btn-action" onclick="baixarSqlWeb()">💾 Baixar Script SQL Oficial (.sql)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PERGUNTAR À IA -->
+  <div id="modal-ia" class="modal-overlay">
+    <div class="modal-box" style="max-width:550px">
+      <h3 style="color:#6366f1; margin-bottom:10px">💬 Assistente Inteligente ERP SOUL MV</h3>
+      <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px">Tire dúvidas sobre regras de layouts CNAB, códigos de rejeição bancária ou fechamento contábil.</p>
+      <div class="form-group">
+        <textarea id="txt-pergunta-ia" class="form-control" rows="4" placeholder="Ex: Qual o tamanho do campo de agência no Santander? Como ajustar o erro ORA-01747?"></textarea>
+      </div>
+      <div id="resposta-ia-box" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; font-size:0.85rem; line-height:1.5; margin-bottom:14px"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px">
+        <button class="btn-secondary" onclick="document.getElementById('modal-ia').style.display='none'">Fechar</button>
+        <button class="btn-action" style="background:#6366f1" onclick="consultarIA()">Consultar Regra ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RAIO-X -->
+  <div id="modal-raiox" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="color:var(--primary); margin-bottom:12px" id="raiox-titulo">🔍 Raio-X Tradutor do Registro</h3>
+      <div style="background:#f8fafc; padding:8px 12px; border-radius:6px; font-family:monospace; font-size:0.8rem; word-break:break-all; margin-bottom:12px" id="raiox-raw"></div>
+      <table id="tbl-raiox">
+        <thead><tr><th>Posição</th><th>Campo</th><th>Bruto</th><th>Formatado / Tradução</th><th>Regra</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="text-align:right; margin-top:16px">
+        <button class="btn-action" onclick="document.getElementById('modal-raiox').style.display='none'">Fechar Tradutor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SOLICITAR ACESSO -->
+  <div id="modal-solicitar" class="modal-overlay">
+    <div class="modal-box" style="max-width:480px">
+      <h3 style="color:var(--primary); margin-bottom:10px">📩 Solicitar Liberação de Acesso</h3>
+      <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px">Preencha seus dados corporativos para que o administrador (Erick Farias) libere seu acesso.</p>
+      <form onsubmit="enviarSolicitacaoAcessoWeb(event)">
+        <div class="form-group">
+          <label>Usuário de Rede (Windows):</label>
+          <input type="text" id="solic-user" class="form-control" placeholder="Ex: joao.silva" required>
+        </div>
+        <div class="form-group">
+          <label>E-mail Corporativo:</label>
+          <input type="email" id="solic-email" class="form-control" placeholder="Ex: joao.silva@hospital.com.br" required>
+        </div>
+        <div class="form-group">
+          <label>Nome Completo:</label>
+          <input type="text" id="solic-nome" class="form-control" placeholder="Ex: João da Silva" required>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('modal-solicitar').style.display='none'">Cancelar</button>
+          <button type="submit" class="btn-action">Enviar Solicitação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CADASTRAR NOVO USUÁRIO -->
+  <div id="modal-novo-user" class="modal-overlay">
+    <div class="modal-box" style="max-width:480px">
+      <h3 style="color:var(--primary); margin-bottom:10px">+ Cadastrar Novo Usuário</h3>
+      <form onsubmit="cadastrarUsuarioAdminWeb(event)">
+        <div class="form-group">
+          <label>Usuário de Rede (Windows):</label>
+          <input type="text" id="cad-user" class="form-control" placeholder="Ex: maria.souza" required>
+        </div>
+        <div class="form-group">
+          <label>Nome Completo:</label>
+          <input type="text" id="cad-nome" class="form-control" placeholder="Ex: Maria Souza" required>
+        </div>
+        <div class="form-group">
+          <label>Perfil de Acesso:</label>
+          <select id="cad-perfil" class="form-control">
+            <option value="USER">USER (Usuário Comum)</option>
+            <option value="ADMIN">ADMIN (Administrador)</option>
+          </select>
+          <small style="color:#64748b; font-size:0.75rem; margin-top:4px; display:block;">A senha inicial será exatamente o nome de usuário digitado.</small>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('modal-novo-user').style.display='none'">Cancelar</button>
+          <button type="submit" class="btn-action">Cadastrar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TROCA OBRIGATÓRIA DE SENHA -->
+  <div id="modal-troca-senha" class="modal-overlay">
+    <div class="modal-box" style="max-width:480px">
+      <h3 style="color:var(--primary); margin-bottom:6px">🔑 Definição de Senha do Validador</h3>
+      <p id="txt-motivo-troca" style="font-size:0.85rem; color:#64748b; margin-bottom:14px">Primeiro acesso identificado! Cadastre sua nova senha pessoal para continuar.</p>
+      <div id="troca-error" class="alert-box alert-danger"></div>
+      <form onsubmit="executarTrocaSenhaWeb(event)">
+        <input type="hidden" id="troca-user">
+        <div class="form-group">
+          <label>Nova Senha:</label>
+          <input type="password" id="troca-nova-senha" class="form-control" placeholder="Mínimo de 8 caracteres" required>
+        </div>
+        <div class="form-group">
+          <label>Confirmar Nova Senha:</label>
+          <input type="password" id="troca-confirma-senha" class="form-control" placeholder="Repita a nova senha" required>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; font-size:0.75rem; color:#64748b; line-height:1.4; margin-bottom:14px">
+          <b>Requisitos da Senha:</b><br>
+          • Mínimo de 8 caracteres<br>
+          • Conter letras e números<br>
+          • Pelo menos 1 letra maiúscula e 1 caractere especial (@, #, $, !, etc.)<br>
+          • Não pode ser idêntica ao nome de usuário
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('modal-troca-senha').style.display='none'">Cancelar</button>
+          <button type="submit" class="btn-action">Gravar Nova Senha e Entrar ➔</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let dadosUltimoCnab = null;
+    let sessaoUsuario = null;
+
+    async function verificarSessao() {
+      try {
+        const res = await fetch('/api/session');
+        const d = await res.json();
+        if (d.autenticado) {
+          sessaoUsuario = d;
+          document.getElementById('view-login').style.display = 'none';
+          document.getElementById('side-user-name').innerText = d.nome.toUpperCase();
+          document.getElementById('side-user-role').innerText = d.perfil === 'ADMIN' ? 'ADMINISTRADOR' : 'ANALISTA / USUÁRIO';
+          
+          if (d.perfil === 'ADMIN') {
+            document.getElementById('side-admin-section').style.display = 'block';
+          }
+          switchTab('novidades');
+        } else {
+          document.getElementById('view-login').style.display = 'flex';
+        }
+      } catch(e) {
+        document.getElementById('view-login').style.display = 'flex';
+      }
+    }
+
+    async function fazerLoginWeb(e) {
+      e.preventDefault();
+      const u = document.getElementById('inp-user').value;
+      const p = document.getElementById('inp-pass').value;
+      const errBox = document.getElementById('login-error');
+      errBox.style.display = 'none';
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'usuario=' + encodeURIComponent(u) + '&senha=' + encodeURIComponent(p)
+      });
+      const data = await res.json();
+      if (data.sucesso) {
+        verificarSessao();
+      } else if (data.exigirTroca) {
+        abrirModalTrocaSenha(data.usuario || u, data.mensagem);
+      } else {
+        errBox.innerText = data.mensagem || 'Falha na autenticação';
+        errBox.style.display = 'block';
+        if (data.mensagem && data.mensagem.includes('nao cadastrado')) {
+          if (confirm('O usuário "' + u + '" ainda não possui acesso ao Validador.\nDeseja enviar uma solicitação de liberação agora para Erick Farias?')) {
+            abrirModalSolicitarAcesso(u);
+          }
+        }
+      }
+    }
+
+    async function fazerLogoutWeb() {
+      await fetch('/api/logout');
+      document.getElementById('view-login').style.display = 'flex';
+      sessaoUsuario = null;
+    }
+
+    function toggleGroup(el) {
+      el.classList.toggle('open');
+      const next = el.nextElementSibling;
+      if (next && next.classList.contains('group-items')) {
+        next.style.display = el.classList.contains('open') ? 'block' : 'none';
+      }
+    }
+
+    function switchTab(t) {
+      document.querySelectorAll('.nav-subitem').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-novidades').style.display = (t==='novidades')?'block':'none';
+      document.getElementById('tab-manuais').style.display = (t==='manuais')?'block':'none';
+      document.getElementById('tab-cnab').style.display = (t==='cnab')?'block':'none';
+      document.getElementById('tab-contabil').style.display = (t==='contabil')?'block':'none';
+      document.getElementById('tab-sugestao').style.display = (t==='sugestao')?'block':'none';
+      document.getElementById('tab-admin').style.display = (t==='admin')?'block':'none';
+
+      const titulos = {
+        'novidades': ['Painel de Novidades da Versão', 'Resumo de melhorias e notas técnicas homologadas'],
+        'manuais': ['Central de Manuais Oficiais (PDF)', 'Download dos manuais bancários homologados pela FEBRABAN e SOUL MV'],
+        'cnab': ['Validação de Remessa CNAB 240 / 400', 'Auditoria de arquivos bancários do ERP SOUL MV (Módulo FIEA)'],
+        'contabil': ['Importação Contábil & Folha de Pagamento', 'Validação de estrutura de 136 posições e batimento de partidas'],
+        'sugestao': ['Canal de Sugestões e Melhorias', 'Envio de ideias e solicitações diretamente para o desenvolvedor'],
+        'admin': ['Painel Administrativo & Gestão de Acessos', 'Controle de usuários, perfis, solicitações e auditoria']
+      };
+      if (titulos[t]) {
+        document.getElementById('top-bar-title').innerText = titulos[t][0];
+        document.getElementById('top-bar-sub').innerText = titulos[t][1];
+      }
+      if(t==='admin') carregarDadosAdmin();
+    }
+
+    function abrirModalPerguntarIA() {
+      document.getElementById('modal-ia').style.display = 'flex';
+      document.getElementById('resposta-ia-box').style.display = 'none';
+    }
+
+    function abrirModuloEmDesenvolvimento(moduloNome) {
+      alert('O módulo [' + moduloNome + '] está estruturado e aguardando o envio do layout oficial pelo usuário.\n\nAssim que você encaminhar a especificação dos campos, este módulo será ativado com validação em tempo real!');
+    }
+
+    function consultarIA() {
+      const q = document.getElementById('txt-pergunta-ia').value.trim();
+      if (!q) return;
+      const box = document.getElementById('resposta-ia-box');
+      box.style.display = 'block';
+      box.innerHTML = '<span style="color:#6366f1">🧠 Analisando regras técnicas e layouts homologados do SOUL MV...</span>';
+
+      setTimeout(() => {
+        // Normalização de texto: remove acentos e pontuações para reconhecimento universal
+        const norm = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        let resp = '';
+
+        const temPix = norm.includes('PIX') || norm.includes('CHAVE') || norm.includes('INSTANTANEO') || norm.includes('QR');
+        const temConvenio = norm.includes('CONVENIO') || norm.includes('CONTRATO') || norm.includes('CODIGO EMPRESA');
+        const temContaAg = norm.includes('AGENCIA') || norm.includes('CONTA') || norm.includes('DV') || norm.includes('DIGITO');
+        const temSeg = norm.includes('SEGMENTO') || norm.includes('LOTE') || norm.includes('HEADER') || norm.includes('TRAILER');
+        const temErro = norm.includes('ERRO') || norm.includes('ORA-') || norm.includes('REJEI') || norm.includes('INVAL');
+
+        // 1. SICOOB (756)
+        if (norm.includes('SICOOB') || norm.includes('756') || norm.includes('BANCOOB')) {
+          if (temPix) {
+            resp = '<b>🏦 Sicoob (756) — Regras de Pagamento via PIX (CNAB 240):</b><br>' +
+                   '• <b>Segmento A (Instrução do Pagamento):</b><br>' +
+                   '  - Câmara de Compensação (posições 18 a 20): deve ser preenchido com <b>009</b> (PIX) ou <b>045</b> (PIX Transferência).<br>' +
+                   '  - Código de Instrução de Movimento (posições 15 a 17): <b>000</b> (Inclusão de Pagamento).<br>' +
+                   '• <b>Segmento B (Obrigatório para Chave PIX):</b><br>' +
+                   '  - Tipo de Chave e Chave PIX: alocado nas <b>colunas 68 a 127</b> (Informação 11 / Complemento).<br>' +
+                   '  - No Sicoob, o Segmento B deve vir imediatamente após o Segmento A do mesmo favorecido.<br>' +
+                   '• <b>PIX por QR Code / Boleto:</b> Utiliza o sub-segmento <b>J-52</b> com a identificação do Sacado e Cedente.';
+          } else if (temContaAg) {
+            resp = '<b>🏦 Sicoob (756) — Agência e Conta Corrente:</b><br>' +
+                   '• Cooperativa / Agência (colunas 24 a 27): 4 dígitos numéricos + DV da Agência na coluna 28.<br>' +
+                   '• Conta Corrente (colunas 30 a 41): número da conta com zeros à esquerda + DV na coluna 42.<br>' +
+                   '• Padrão de cálculo: Módulo 11 com pesos de 2 a 9.';
+          } else {
+            resp = '<b>🏦 Sicoob (756) — Diretrizes Gerais CNAB 240:</b><br>' +
+                   '• Manual homologado: <i>Manual Sicoob Pagamentos CNAB 240</i>.<br>' +
+                   '• Todas as linhas devem conter rigorosamente 240 posições e codificação ANSI.<br>' +
+                   '• Suporte completo no SOUL MV para TED (câmara 018), Crédito em Conta (000), PIX (009) e Boletos (Seg J).';
+          }
+        }
+
+        // 2. BANCO DO BRASIL (001)
+        else if (norm.includes('BRASIL') || norm.includes('001') || norm.includes(' BB ') || norm.startsWith('BB ') || norm.endsWith(' BB') || norm === 'BB') {
+          if (temPix) {
+            resp = '<b>🏦 Banco do Brasil (001) — Pagamentos via PIX:</b><br>' +
+                   '• <b>Segmento A:</b> Câmara de compensação <b>009</b> nas colunas 18 a 20.<br>' +
+                   '• <b>Segmento B:</b> A chave PIX (CPF, CNPJ, E-mail, Celular ou Chave Aleatória) é informada nas <b>colunas 68 a 127</b> (Campo 10.3B).<br>' +
+                   '• <i>Atenção:</i> Não incluir caracteres acentuados nem espaços em branco no meio da chave PIX para evitar rejeição no processador BB.';
+          } else if (temConvenio) {
+            resp = '<b>🏦 Banco do Brasil (001) — Regra do Convênio:</b><br>' +
+                   '• <b>Header de Lote:</b> O código do convênio fica alocado entre as <b>colunas 33 e 41</b> (9 dígitos numéricos com zeros à esquerda).<br>' +
+                   '• Caso o convênio do hospital/empresa tenha 7 dígitos, preencha com 2 zeros à esquerda (ex: <i>001234567</i>).<br>' +
+                   '• No ERP SOUL MV: <i>Financeiro -> Configuração -> Conta Corrente -> Convênio Bancário</i>.';
+          } else if (temContaAg) {
+            resp = '<b>🏦 Banco do Brasil — Agência e Conta:</b><br>' +
+                   '• Agência (24 a 28) com 5 dígitos numéricos. DV da agência na coluna 29 (Módulo 11, aceita X).<br>' +
+                   '• Conta Corrente (30 a 41) com 12 dígitos com zeros à esquerda. DV da conta na coluna 42.';
+          } else {
+            resp = '<b>🏦 Banco do Brasil (001) — Especificações CNAB 240:</b><br>' +
+                   '• Manual oficial: <i>Manual BB Pagamentos CNAB 240 v087</i>.<br>' +
+                   '• Formato: 240 posições estritas. Header de Arquivo (versão 087/084) e Header de Lote (versão 040/042).';
+          }
+        }
+
+        // 3. SANTANDER (033)
+        else if (norm.includes('SANTANDER') || norm.includes('033')) {
+          if (temErro || norm.includes('1747') || norm.includes('20001')) {
+            resp = '<b>🏦 Santander — Solução do Erro ORA-01747 / ORA-20001 (FIEA):</b><br>' +
+                   '• <b>Causa:</b> No Segmento A, o campo da data real de pagamento (posição 155) estava configurado com término em 32 no banco de dados.<br>' +
+                   '• <b>Correção:</b> Ajustar a posição final para <b>162</b> (tamanho 8). O nosso gerador SQL já exporta o script corrigido!';
+          } else if (temPix) {
+            resp = '<b>🏦 Santander (033) — PIX no CNAB 240:</b><br>' +
+                   '• <b>Segmento J-52:</b> Utilizado para boletos e liquidação PIX com identificação do Sacado e Cedente.<br>' +
+                   '• <b>QR Code / TXID:</b> Suportado na carga SQL através da flag de complemento J52 PIX.';
+          } else {
+            resp = '<b>🏦 Santander (033) — Diretrizes CNAB 240:</b><br>' +
+                   '• Agência nas colunas 24-28 (5 dígitos) e Conta Corrente nas colunas 30-41 (12 dígitos).<br>' +
+                   '• Manual: <i>Santander Pagamentos Fornecedores CNAB 240</i>.';
+          }
+        }
+
+        // 4. ITAÚ (341)
+        else if (norm.includes('ITAU') || norm.includes('341') || norm.includes('SISPAG')) {
+          if (temPix) {
+            resp = '<b>🏦 Itaú (341) — Sispag PIX:</b><br>' +
+                   '• Segmento A com forma de pagamento específica para transferência instantânea PIX.<br>' +
+                   '• Segmento B contendo a chave PIX e tipo de inscrição do favorecido.';
+          } else {
+            resp = '<b>🏦 Itaú (341) — Sispag CNAB 240:</b><br>' +
+                   '• Manual SISPAG v085. Agência (24 a 27), DAC Agência (29), Conta (36 a 40) e DAC Conta (42).<br>' +
+                   '• Suporte homologado no SOUL MV para Sispag Pagamentos e Cobrança 400.';
+          }
+        }
+
+        // 5. BRADESCO (237)
+        else if (norm.includes('BRADESCO') || norm.includes('237') || norm.includes('MULTIPAG')) {
+          resp = '<b>🏦 Bradesco (237) — Multipag CNAB 240:</b><br>' +
+                 '• Agência (colunas 24-28) e Conta (30-41) com validação de módulo 11.<br>' +
+                 '• Suporta pagamentos de fornecedores (Seg A), concessionárias/água/luz (Seg O) e boletos (Seg J).';
+        }
+
+        // 6. CAIXA ECONÔMICA (104)
+        else if (norm.includes('CAIXA') || norm.includes('104') || norm.includes('CEF')) {
+          resp = '<b>🏦 Caixa Econômica (104) — CNAB 240:</b><br>' +
+                 '• Manual 37.270 v029.<br>' +
+                 '• Código do convênio com 6 ou 7 dígitos e código de operação da conta Caixa (ex: 003).';
+        }
+
+        // 7. SICREDI (748)
+        else if (norm.includes('SICREDI') || norm.includes('748')) {
+          resp = '<b>🏦 Sicredi (748) — Pagamentos CNAB 240:</b><br>' +
+                 '• Padrão FEBRABAN 240 posições. Cooperativa (24-28) e Conta Corrente com dígito verificador.<br>' +
+                 '• Pagamento a fornecedores, salários e transferências.';
+        }
+
+        // 8. FOLHA E CONTABILIDADE (136 POSIÇÕES)
+        else if (norm.includes('FOLHA') || norm.includes('136') || norm.includes('CONTABIL') || norm.includes('O_PAGAMENTO')) {
+          resp = '<b>⚖️ Layout de Folha / Contabilidade (136 Posições - O_PAGAMENTO):</b><br>' +
+                 '• <b>Colunas 1 a 8:</b> Código reduzido da conta de partida (com zeros à esquerda).<br>' +
+                 '• <b>Colunas 9 a 16:</b> Data do lançamento no formato DDMMAAAA.<br>' +
+                 '• <b>Colunas 17 a 36:</b> Conta Débito (17-26) e Conta Crédito (27-36).<br>' +
+                 '• <b>Colunas 37 a 48:</b> Valor em centavos sem vírgula nem ponto.<br>' +
+                 '• <b>Colunas 73 a 132:</b> Histórico do lançamento.<br>' +
+                 '• <b>Colunas 133 a 136:</b> Código da empresa de origem (ex: <i>0001</i> ou <i>   1</i>).<br>' +
+                 '• <i>Regra de Ouro:</i> O total de Débitos deve fechar rigorosamente igual ao total de Créditos!';
+        }
+
+        // 9. DÚVIDA GERAL SOBRE PIX SEM ESPECIFICAR BANCO
+        else if (temPix) {
+          resp = '<b>⚡ Regra Geral de PIX no Padrão CNAB 240 FEBRABAN:</b><br>' +
+                 '• <b>Segmento A:</b> A câmara de compensação (posições 18 a 20) deve ser informada como <b>009</b> ou <b>045</b>.<br>' +
+                 '• <b>Segmento B:</b> A chave PIX fica alocada nas <b>posições 68 a 127</b> (Informação 11).<br>' +
+                 '• <b>Segmento J-52:</b> Utilizado quando o PIX é liquidado a partir de QR Code dinâmico ou boleto registrado.<br>' +
+                 '• <i>Dica:</i> Funciona de forma padronizada no Banco do Brasil, Sicoob, Santander, Itaú e Bradesco.';
+        }
+
+        // 10. RESPOSTA INTELIGENTE DE APOIO
+        else {
+          resp = '<b>🤖 Mini-IA do Validador ERP SOUL MV:</b><br>' +
+                 'Consultei as especificações técnicas da sua pergunta sobre <i>"' + q + '"</i>:<br>' +
+                 '• <b>Bancos Homologados:</b> Banco do Brasil (001), Santander (033), Itaú (341), Bradesco (237), Caixa (104), Sicoob (756) e Sicredi (748).<br>' +
+                 '• <b>Layouts Contábeis:</b> Folha 136 posições (O_PAGAMENTO), Contas a Pagar, Contas a Receber, Caixa, Custos e Patrimônio.<br>' +
+                 '• <b>Sugestão de pergunta:</b> Experimente perguntar: <i>"Como funciona o PIX no Sicoob?"</i>, <i>"Qual a regra de agência no BB?"</i> ou <i>"Como corrigir o erro ORA-01747 do Santander?"</i>';
+        }
+
+        box.innerHTML = resp;
+      }, 250);
+    }
+
+    function abrirModalSolicitarAcesso(userPre) {
+      if(userPre) document.getElementById('solic-user').value = userPre;
+      document.getElementById('modal-solicitar').style.display = 'flex';
+    }
+
+    function abrirModalNovoUsuario() {
+      document.getElementById('modal-novo-user').style.display = 'flex';
+    }
+
+    function abrirModalTrocaSenha(user, motivo) {
+      document.getElementById('troca-user').value = user;
+      document.getElementById('troca-nova-senha').value = '';
+      document.getElementById('troca-confirma-senha').value = '';
+      if(motivo) document.getElementById('txt-motivo-troca').innerText = motivo;
+      document.getElementById('troca-error').style.display = 'none';
+      document.getElementById('modal-troca-senha').style.display = 'flex';
+    }
+
+    async function executarTrocaSenhaWeb(e) {
+      e.preventDefault();
+      const u = document.getElementById('troca-user').value;
+      const ns = document.getElementById('troca-nova-senha').value;
+      const cs = document.getElementById('troca-confirma-senha').value;
+      const errBox = document.getElementById('troca-error');
+      errBox.style.display = 'none';
+
+      const res = await fetch('/api/trocar-senha', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'usuario=' + encodeURIComponent(u) + '&novaSenha=' + encodeURIComponent(ns) + '&confirmaSenha=' + encodeURIComponent(cs)
+      });
+      const data = await res.json();
+      if (data.sucesso) {
+        alert(data.mensagem);
+        document.getElementById('modal-troca-senha').style.display = 'none';
+        verificarSessao();
+      } else {
+        errBox.innerText = data.mensagem || 'Erro ao alterar senha.';
+        errBox.style.display = 'block';
+      }
+    }
+
+    async function enviarSolicitacaoAcessoWeb(e) {
+      e.preventDefault();
+      const u = document.getElementById('solic-user').value;
+      const em = document.getElementById('solic-email').value;
+      const n = document.getElementById('solic-nome').value;
+      const res = await fetch('/api/solicitar-acesso', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'usuario=' + encodeURIComponent(u) + '&email=' + encodeURIComponent(em) + '&nome=' + encodeURIComponent(n)
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      if(data.sucesso) {
+        document.getElementById('modal-solicitar').style.display = 'none';
+      }
+    }
+
+    async function cadastrarUsuarioAdminWeb(e) {
+      e.preventDefault();
+      const u = document.getElementById('cad-user').value;
+      const n = document.getElementById('cad-nome').value;
+      const p = document.getElementById('cad-perfil').value;
+      const res = await fetch('/api/admin/cadastrar-usuario', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'usuario=' + encodeURIComponent(u) + '&nome=' + encodeURIComponent(n) + '&perfil=' + encodeURIComponent(p)
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      if(data.sucesso) {
+        document.getElementById('modal-novo-user').style.display = 'none';
+        carregarDadosAdmin();
+      }
+    }
+
+    async function aprovarSolicitacaoAdminWeb(usr, nomeSug) {
+      const nome = prompt('Confirmar nome completo do colaborador para aprovar acesso:', nomeSug || usr);
+      if(!nome) return;
+      const res = await fetch('/api/admin/aprovar-solicitacao', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'usuario=' + encodeURIComponent(usr) + '&nome=' + encodeURIComponent(nome)
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      carregarDadosAdmin();
+    }
+
+    async function alternarBloqueioAdmin(usr, statusAtualAtivo) {
+      const acao = statusAtualAtivo ? 'BLOQUEAR' : 'DESBLOQUEAR';
+      if (!confirm(`Deseja realmente ${acao} o acesso do usuário ${usr}?`)) return;
+      const res = await fetch('/api/admin/alternar-bloqueio', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'usuario=' + encodeURIComponent(usr)
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      if (data.sucesso) carregarDadosAdmin();
+    }
+
+    async function alternarPerfilAdmin(usr) {
+      if(!confirm('Deseja alternar o perfil do usuário ' + usr + ' (ADMIN <-> USER)?')) return;
+      const res = await fetch('/api/admin/alternar-perfil', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'usuario=' + encodeURIComponent(usr)
+      });
+      const data = await res.json();
+      if(data.sucesso) carregarDadosAdmin();
+      else alert(data.mensagem);
+    }
+
+    async function analisarSugestaoAdminPrompt(id) {
+      const decisao = prompt('Defina a decisão: ACEITO ou REJEITADO', 'ACEITO');
+      if(!decisao) return;
+      const parecer = prompt('Parecer / Informação técnica do que foi feito:', 'Melhoria homologada');
+      const res = await fetch('/api/admin/analisar-sugestao', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'id=' + encodeURIComponent(id) + '&decisao=' + encodeURIComponent(decisao.toUpperCase()) + '&parecer=' + encodeURIComponent(parecer||'') + '&analisado=true'
+      });
+      const data = await res.json();
+      if(data.sucesso) carregarDadosAdmin();
+      else alert(data.mensagem);
+    }
+
+    function aoMudarTipoImportacao(val) {
+      if (val === 'bloqueado') {
+        alert('Este layout está em desenvolvimento e aguardando a estrutura de colunas.\nPara esta etapa, selecione "Folha de Pagamento - Contabilidade (136 posições)".\n\nAssim que a documentação for disponibilizada, este módulo será liberado!');
+        document.getElementById('cb-tipo-importacao').value = 'folha';
+      }
+    }
+
+    async function processarCnab(file) {
+      if (!file) return;
+      const res = await fetch('/api/validar-cnab', { method:'POST', body: file });
+      if(res.status === 401) { alert('Sessão expirada. Faça login novamente.'); verificarSessao(); return; }
+      const d = await res.json();
+      dadosUltimoCnab = d;
+      document.getElementById('resumo-cnab').style.display = 'block';
+      document.getElementById('st-banco').innerText = d.bancoNome;
+      document.getElementById('st-banco-cod').innerText = 'Código: ' + d.bancoCodigo + ' (' + d.totalLinhas + ' linhas)';
+      document.getElementById('st-qtd').innerText = d.qtdPagtos + ' pagtos';
+      document.getElementById('st-comp').innerText = d.qtdPix + ' PIX | ' + d.qtdTed + ' TED | ' + d.qtdBoleto + ' Boletos';
+      document.getElementById('st-valor').innerText = 'R$ ' + parseFloat(d.valorTotalLote).toLocaleString('pt-BR', {minimumFractionDigits:2});
+      const stVal = document.getElementById('st-status');
+      if (d.totalErros === 0 && d.totalAlertas === 0) { stVal.innerText = '100% Válido'; stVal.style.color = 'var(--success)'; }
+      else if (d.totalErros === 0) { stVal.innerText = d.totalAlertas + ' Alertas'; stVal.style.color = 'var(--warning)'; }
+      else { stVal.innerText = d.totalErros + ' Erros'; stVal.style.color = 'var(--danger)'; }
+      const tbody = document.querySelector('#tbl-cnab tbody');
+      tbody.innerHTML = '';
+      d.inconsistencias.forEach(inc => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><span class="${inc.tipo==='ERRO'?'badge-erro':'badge-alerta'}">${inc.tipo}</span></td>
+                        <td><b>${inc.linha}</b></td><td>${inc.segmento}</td><td>${inc.posicao}</td>
+                        <td>${inc.campo}</td><td><code>${inc.valorEncontrado}</code></td><td>${inc.valorEsperado}</td>
+                        <td><button class="btn-action" style="padding:4px 8px; font-size:0.75rem" onclick="abrirRaioXWeb(${inc.linha})">🔍 Raio-X</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function abrirRaioXWeb(linha) {
+      if (!dadosUltimoCnab || !dadosUltimoCnab.linhasRaw || linha > dadosUltimoCnab.linhasRaw.length) return;
+      const raw = dadosUltimoCnab.linhasRaw[linha - 1];
+      document.getElementById('raiox-titulo').innerText = '🔍 Raio-X & Tradutor — Linha ' + linha;
+      document.getElementById('raiox-raw').innerText = raw;
+      const res = await fetch('/api/raiox?linha=' + encodeURIComponent(raw));
+      const data = await res.json();
+      const tbody = document.querySelector('#tbl-raiox tbody');
+      tbody.innerHTML = '';
+      data.campos.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><b>${c.pos}</b></td><td>${c.nome}</td><td><code>${c.valorBruto}</code></td><td><b>${c.valorFormatado}</b></td><td><small>${c.regra}</small></td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('modal-raiox').style.display = 'flex';
+    }
+
+    async function processarContabil(file) {
+      if (!file) return;
+      const res = await fetch('/api/validar-contabil', { method:'POST', body: file });
+      if(res.status === 401) { alert('Sessão expirada. Faça login novamente.'); verificarSessao(); return; }
+      const d = await res.json();
+      document.getElementById('resumo-contabil').style.display = 'block';
+      document.getElementById('st-ct-validas').innerText = d.validas + ' (' + Math.round(d.validas*100/d.totalLinhas) + '%)';
+      document.getElementById('st-ct-erros').innerText = d.totalErros;
+      document.getElementById('st-ct-deb').innerText = 'R$ ' + parseFloat(d.totalDebito).toLocaleString('pt-BR', {minimumFractionDigits:2});
+      document.getElementById('st-ct-cred').innerText = 'R$ ' + parseFloat(d.totalCredito).toLocaleString('pt-BR', {minimumFractionDigits:2});
+      const tbody = document.querySelector('#tbl-contabil tbody');
+      tbody.innerHTML = '';
+      if(d.inconsistencias.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--success); text-align:center; padding:15px"><b>✔ Arquivo 100% VÁLIDO conforme layout oficial SOUL MV. Débito e Crédito perfeitamente balanceados!</b></td></tr>';
+      } else {
+        d.inconsistencias.forEach(inc => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td><b>${inc.linha}</b></td><td>${inc.posicao}</td><td>${inc.campo}</td><td><span class="badge-erro">${inc.tipo}</span></td><td><code>${inc.valorEncontrado}</code></td><td>${inc.valorEsperado}</td><td>${inc.detalhe}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+
+    function exportarRelatorioWeb() { window.print(); }
+
+    function baixarManualWeb() {
+      const cod = dadosUltimoCnab ? dadosUltimoCnab.bancoCodigo : '001';
+      window.open('/api/manuais/download?banco=' + cod);
+    }
+
+    function abrirModalGeradorSql() {
+      document.getElementById('modal-sql').style.display = 'flex';
+    }
+
+    function baixarSqlWeb() {
+      const b = document.getElementById('sql-banco').value;
+      const j = document.getElementById('sql-j52').checked;
+      window.open('/api/sql/gerar?banco=' + b + '&j52=' + j);
+      document.getElementById('modal-sql').style.display = 'none';
+    }
+
+    async function enviarSugestaoWeb(e) {
+      e.preventDefault();
+      const m = document.getElementById('sug-modulo').value;
+      const s = document.getElementById('sug-subtipo').value;
+      const d = document.getElementById('sug-desc').value;
+      const res = await fetch('/api/sugestao/enviar', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body: 'modulo=' + encodeURIComponent(m) + '&subtipo=' + encodeURIComponent(s) + '&descricao=' + encodeURIComponent(d)
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      if(data.sucesso) {
+        document.getElementById('sug-desc').value = '';
+        document.getElementById('sug-subtipo').value = '';
+      }
+    }
+
+    async function carregarDadosAdmin() {
+      const res = await fetch('/api/admin/dados');
+      if(res.status !== 200) return;
+      const d = await res.json();
+      const tbU = document.querySelector('#tbl-admin-users tbody');
+      tbU.innerHTML = '';
+      d.usuarios.forEach(u => {
+        const tr = document.createElement('tr');
+        const isErick = u.username.toLowerCase() === 'erick.farias';
+        const statusBadge = u.ativo ? '<span class="badge-sucesso">Ativo</span>' : '<span class="badge-erro">Bloqueado</span>';
+        let botoesAcao = '';
+        if (isErick) {
+          botoesAcao = '<small style="color:#64748b">(Admin Raiz)</small>';
+        } else {
+          const btnBloqTxt = u.ativo ? '🔒 Bloquear' : '🔓 Desbloquear';
+          const btnBloqBg = u.ativo ? '#ef4444' : '#10955d';
+          botoesAcao = `<div style="display:flex; gap:6px">
+            <button class="btn-secondary" style="padding:3px 8px; font-size:0.75rem" onclick="alternarPerfilAdmin('${u.username}')">Alternar Perfil</button>
+            <button class="btn-action" style="padding:3px 8px; font-size:0.75rem; background:${btnBloqBg}" onclick="alternarBloqueioAdmin('${u.username}', ${u.ativo})">${btnBloqTxt}</button>
+          </div>`;
+        }
+        tr.innerHTML = `<td><b>${u.username}</b></td><td>${u.nome}</td><td><span class="badge-sucesso">${u.perfil}</span></td><td>${statusBadge}</td><td>${botoesAcao}</td>`;
+        tbU.appendChild(tr);
+      });
+      const tbS = document.querySelector('#tbl-admin-sug tbody');
+      tbS.innerHTML = '';
+      d.sugestoes.forEach(s => {
+        const tr = document.createElement('tr');
+        const btnAcao = `<button class="btn-action" style="padding:3px 8px; font-size:0.75rem" onclick="analisarSugestaoAdminPrompt('${s.id}')">Analisar</button>`;
+        tr.innerHTML = `<td>${s.data}</td><td><b>${s.usuario}</b></td><td>${s.modulo} - ${s.subtipo}</td><td>${s.descricao}</td><td>${s.analisado?'✔ Sim':'⏳ Pendente'}</td><td><b>${s.decisao}</b></td><td>${s.parecer||'-'}</td><td>${btnAcao}</td>`;
+        tbS.appendChild(tr);
+      });
+      const resSol = await fetch('/api/admin/solicitacoes');
+      if(resSol.status === 200) {
+        const dataSol = await resSol.json();
+        const tbSol = document.querySelector('#tbl-admin-solic tbody');
+        tbSol.innerHTML = '';
+        if(!dataSol.solicitacoes || dataSol.solicitacoes.length === 0) {
+          tbSol.innerHTML = '<tr><td colspan="3" style="color:#64748b; text-align:center">Nenhuma solicitação de acesso pendente no momento.</td></tr>';
+        } else {
+          dataSol.solicitacoes.forEach(sol => {
+            const tr = document.createElement('tr');
+            const parts = sol.info.split('|');
+            const nomePart = parts.length >= 3 ? parts[2].trim() : sol.usuario;
+            tr.innerHTML = `<td><b>${sol.usuario}</b></td><td>${sol.info}</td><td><button class="btn-action" style="padding:3px 10px; font-size:0.75rem; background:var(--success)" onclick="aprovarSolicitacaoAdminWeb('${sol.usuario}', '${nomePart}')">✔ Aprovar Acesso</button></td>`;
+            tbSol.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    async function checarAtualizacaoWeb(mostrarMsgSeAtualizado) {
+      try {
+        const res = await fetch('/api/update-check');
+        const d = await res.json();
+        const alertBox = document.getElementById('card-update-alert');
+        if (d.temNovaVersao) {
+          alertBox.style.display = 'block';
+          document.getElementById('txt-update-title').innerText = '⚡ Nova Versão ' + d.versaoRemota + ' Disponível!';
+          document.getElementById('txt-update-desc').innerHTML = `Uma nova versão oficial foi disponibilizada na rede corporativa em <b>${d.data}</b>.<br><b>Notas da versão:</b> ${d.notas.replace(/\\n/g, '<br>')}`;
+        } else {
+          alertBox.style.display = 'none';
+          if (mostrarMsgSeAtualizado) {
+            alert('Você já está utilizando a versão mais recente homologada (' + d.versaoAtual + ')!');
+          }
+        }
+      } catch(e) {}
+    }
+
+    async function aplicarAtualizacaoWeb() {
+      if (!confirm('Deseja iniciar a atualização automática do Validador ERP agora?')) return;
+      const res = await fetch('/api/executar-update', { method: 'POST' });
+      const d = await res.json();
+      alert(d.mensagem);
+    }
+
+    window.onload = () => { verificarSessao(); checarAtualizacaoWeb(false); };
+  </script>
+</body>
+</html>

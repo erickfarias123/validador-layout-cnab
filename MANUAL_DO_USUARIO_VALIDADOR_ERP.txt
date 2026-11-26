@@ -1,0 +1,122 @@
+====================================================================================================
+MANUAL DO USUÁRIO - VALIDADOR ERP SOUL MV (v3.1.1)
+Guia Oficial de Instalação, Acesso e Utilização dos Módulos
+Idealizado por: Erick Farias | SOUL MV
+====================================================================================================
+
+Este manual tem como objetivo orientar os usuários na instalação, configuração do primeiro acesso e utilização das funcionalidades do Validador ERP SOUL MV.
+
+----------------------------------------------------------------------------------------------------
+PASSO 1: EXTRAIR OS ARQUIVOS DO PACOTE COMPACTADO (.ZIP / .7Z)
+----------------------------------------------------------------------------------------------------
+[PRINT 1 - Arquivo compactado "compartilhar layout.7z" / "Validador_ERP_SOUL_MV_v3.1.1.zip"]
+
+1. Localize o arquivo compactado recebido (exemplo: "compartilhar layout.7z" ou "Validador_ERP_SOUL_MV_v3.1.1.zip").
+2. Clique com o botão direito sobre o arquivo e selecione "Extrair Tudo..." ou "7-Zip -> Extrair para...".
+3. É fundamental descompactar os arquivos em uma pasta do seu computador (ex: Documentos ou Área de Trabalho) antes de tentar abrir. Não execute o sistema diretamente de dentro do arquivo compactado.
+
+----------------------------------------------------------------------------------------------------
+PASSO 2: INSTALAR OU VERIFICAR O JAVA NA MÁQUINA
+----------------------------------------------------------------------------------------------------
+[PRINT 2 - Executável "Instalador Java.exe" e arquivos da pasta]
+
+1. Caso o seu computador ainda não tenha o Java instalado para executar arquivos .jar:
+   - Dê um duplo clique no executável "Instalador Java.exe" (incluso no pacote) e siga as instruções na tela clicando em "Instalar".
+2. Após a conclusão rápida da instalação do Java, todos os arquivos executáveis (.jar) estarão prontos para serem iniciados com dois cliques.
+
+----------------------------------------------------------------------------------------------------
+PASSO 3: ABRIR O VALIDADOR E REALIZAR O PRIMEIRO ACESSO
+----------------------------------------------------------------------------------------------------
+[PRINT 2 e PRINT 3 - Executável "Validador_ERP_SOUL_MV" e Tela de Logon]
+
+1. Na pasta descompactada, abra o arquivo "Validador_ERP_SOUL_MV" (ou execute "Validador_ERP.bat").
+2. Na tela de logon:
+   - Usuário de Rede: O seu login de rede do Windows será detectado e preenchido automaticamente (ex: nome.sobrenome).
+   - Senha do Validador (Primeiro Acesso): No primeiro acesso, a sua senha temporária é exatamente o seu próprio usuário de rede (em letras minúsculas).
+   - Troca Obrigatória de Senha: Ao clicar em "ENTRAR NO VALIDADOR", o sistema solicitará que você cadastre a sua senha pessoal definitiva.
+     * Requisitos da Senha: Mínimo de 8 caracteres, contendo letras maiúsculas, minúsculas, números e pelo menos 1 caractere especial (ex: @, #, $, !).
+3. Caso o seu usuário ainda não esteja homologado:
+   - O sistema perguntará se você deseja enviar uma solicitação de acesso para Erick Farias. Clique em "SIM". Assim que aprovado pelo administrador, seu acesso estará liberado imediatamente.
+
+----------------------------------------------------------------------------------------------------
+PASSO 4: VERIFICAR O STATUS DA CONEXÃO COM A BASE CORPORATIVA
+----------------------------------------------------------------------------------------------------
+[PRINT 3 - Indicador "• Conectada" em verde]
+
+1. Antes de entrar, certifique-se de que a luz indicadora no rodapé da tela de login está com o status "• Conectada" em verde.
+2. Isso confirma que seu computador está conectado à rede corporativa (P:\Validador_Dados ou Google Drive G:\) e sincronizado com os cadastros, logs de auditoria e validações.
+3. Se estiver em vermelho ("Desconectada"), verifique se a sua unidade de rede P:\ está mapeada ou clique no botão "Configurar Base..." para indicar o diretório compartilhado.
+
+----------------------------------------------------------------------------------------------------
+PASSO 5: ABA 1 - NOVIDADES DA VERSÃO & ATUALIZAÇÕES
+----------------------------------------------------------------------------------------------------
+[PRINT 4 - Aba "Novidades da Versão"]
+
+1. Ao entrar no sistema, você será recepcionado pela aba inicial "Novidades da Versão".
+2. Nesta aba, você encontra:
+   - Resumo das últimas implementações e correções liberadas na versão atual (v3.1.1).
+   - Histórico de melhorias de versões anteriores.
+   - Botão "Verificar Atualização" (no canto inferior esquerdo): Permite checar em tempo real se existe uma versão mais recente disponível na rede corporativa e atualizar o sistema com 1 clique de forma automática.
+   - Botão "Prosseguir para Validação de Remessa ➔": Direciona você rapidamente para a validação bancária.
+
+----------------------------------------------------------------------------------------------------
+PASSO 6: ABA 2 - VALIDAÇÃO DE REMESSA CNAB (PAGAMENTOS & COBRANÇA)
+----------------------------------------------------------------------------------------------------
+[PRINT 5 - Aba "Validação de Remessa CNAB"]
+
+Esta aba é dedicada à validação técnica das remessas bancárias geradas pelo ERP SOUL MV (módulo FIEA):
+
+1. Seleção do Arquivo:
+   - Clique em "Procurar..." e selecione o arquivo de remessa (.rem ou .txt).
+   - O campo "Banco / Manual PDF" detecta automaticamente o banco emissor (Banco do Brasil, Itaú, Bradesco, Caixa, Santander, Sicoob ou Sicredi).
+2. Validação:
+   - Clique em "VALIDAR ARQUIVO". Em poucos segundos, o sistema fará a varredura linha por linha, segmento por segmento (Header, Lote, Segmentos A, B, J, J-52, O, etc.).
+3. Análise dos Resultados:
+   - A tabela detalha: Gravidade (ERRO ou ALERTA), Linha, Segmento, Posição no layout, Campo, Valor Encontrado e o O que Deveria Ser conforme o Manual Oficial do Banco.
+   - Utilize a barra "Filtrar resultado" para buscar rapidamente por um nome de campo ou tipo de erro.
+4. Ferramentas Integradas:
+   - "Salvar Manual (PDF)": Permite salvar e consultar o PDF oficial do manual do banco selecionado.
+   - "Gerar SQL Layout...": Gera os scripts SQL de carga de layout bancário para o banco de dados do ERP (DBAMV) caso o layout precise ser corrigido no sistema.
+   - "Exportar Relatório (PDF)" / "TXT": Gera o laudo técnico completo de inconsistências para anexar a chamados ou encaminhar para a equipe responsável.
+
+----------------------------------------------------------------------------------------------------
+PASSO 7: ABA 3 - IMPORTAÇÃO CONTÁBIL E FINANCEIRO
+----------------------------------------------------------------------------------------------------
+[PRINT 6 - Aba "Importação Contábil e Financeiro"]
+
+Módulo específico para conferência e validação de layouts contábeis e de folha de pagamento antes da importação no ERP:
+
+1. Seleção do Layout:
+   - No campo "Tipo de Importação", selecione a estrutura desejada:
+     * Folha de Pagamento - Contabilidade (136 posições - O_PAGAMENTO)
+     * Contas a Pagar
+     * Contas a Receber
+     * Fornecedores
+     * Caixa
+     * Custos
+     * Patrimônio
+2. Recursos de Apoio ao Usuário:
+   - "Ver Estrutura e Exemplos 1, 2 e 3...": Abre a visualização rápida do manual de posições (ex: Código do Evento, Conta Débito/Crédito, Centro de Custo, Histórico e Valor).
+   - "Gerar Exemplos Oficiais": Cria modelos de arquivos .txt prontos e válidos na pasta para você utilizar como referência.
+3. Validação e Batimento Contábil:
+   - Selecione o arquivo e clique em "VALIDAR ARQUIVO".
+   - O painel exibe cartões coloridos com o resumo imediato: Total de Linhas, Válidas, Erros, Alertas, além da somatória matemática de Total Débito e Total Crédito (facilitando a conferência do fechamento das partidas dobradas).
+   - A tabela detalha qualquer divergência de formato, posições, tamanhos ou tipos de dados.
+   - Você pode utilizar "Copiar Inconsistências", "Gerar Relatório de Erros (TXT)" ou "Exportar CSV" para compartilhar os apontamentos.
+
+----------------------------------------------------------------------------------------------------
+PASSO 8: ABA 4 - SUGESTÕES & MELHORIAS
+----------------------------------------------------------------------------------------------------
+Canal de comunicação direta com o desenvolvedor do sistema para propor novos recursos ou melhorias:
+
+1. Identificação: O sistema identifica automaticamente o seu usuário de rede.
+2. Módulo e Subtipo: Selecione onde a melhoria se aplica (Remessa CNAB ou Importação Contábil) e indique o banco ou layout específico.
+3. Descrição: Descreva detalhadamente a sua sugestão ou o comportamento esperado.
+4. Anexo de Evidências: É possível anexar arquivos e prints de até 50 MB (telas de erro, logs, arquivos modelo).
+5. Envio: Clique em "Enviar Sugestão". O chamado será direcionado ao Painel Administrativo de Erick Farias para análise técnica, priorização e retorno (com status de Analisado, Aceito ou Rejeitado).
+
+====================================================================================================
+IMPORTANTE: FASE DE HOMOLOGAÇÃO
+O Validador ERP SOUL MV encontra-se em fase de testes e homologação contínua. Caso identifique alguma inconsistência de validação em layouts específicos ou queira sugerir novos bancos, utilize a aba "Sugestão".
+Idealizado por: Erick Farias | SOUL MV
+====================================================================================================

@@ -1,0 +1,50 @@
+====================================================================================================
+DOCUMENTAÇÃO TÉCNICA - VALIDADOR ERP SOUL MV v3.1.1 (HOMOLOGAÇÃO LOCAL)
+====================================================================================================
+
+Idealizado por: Erick Farias
+Versão: v3.1.1 (Validador ERP)
+Data de Modificação: 15/10/2026
+Status de Distribuição: RETIDO PARA TESTES INTERNOS DE ERICK FARIAS (NÃO PUBLICADO NA REDE)
+
+----------------------------------------------------------------------------------------------------
+1. PRINCIPAIS RECURSOS DA VERSÃO v3.1.1
+----------------------------------------------------------------------------------------------------
+1. Gestão Completa de Sugestões no Painel Admin (Análise, Aceite e Rejeição):
+   - Tabela com colunas:
+     [Analisado? (Checkbox)] | [Decisão (ACEITO / REJEITADO / PENDENTE)] | Data | Usuário | Módulo | Subtipo | Descrição | Anexo | Parecer do Administrador
+   - Filtro Superior dinâmico por status:
+     * "Todas as Sugestões"
+     * "Pendentes de Análise"
+     * "Aceitas / Homologadas"
+     * "Rejeitadas"
+   - Botão "✔ Analisar / Definir Decisão (Aceitar / Rejeitar)":
+     * Permite a Erick Farias marcar o checkbox de analisado, definir se foi ACEITO ou REJEITADO
+       e preencher uma caixa de texto com o parecer técnico / informação do que foi implementado.
+   - Botões "Ver Detalhes" e "Abrir Anexo" direto pela interface.
+
+2. Canal de Envio de Sugestões (Aba "💡 Sugestão"):
+   - Usuário logado fixo, seletor de módulo e subtipo dinâmico (bancos ou layouts contábeis/financeiros).
+   - Suporte a upload de anexos de até 50 MB gravados na pasta de dados corporativa.
+
+3. Gestão Dinâmica de Perfis no Painel Admin (ADMIN / USER):
+   - Botão "Alternar Perfil (ADMIN / USER)" na aba de Gestão de Usuários para promover colegas
+     a administradores temporários ou definitivos (ex: cobertura de férias).
+
+4. Higienização Visual e Ícones:
+   - Resumo bancário exibido exclusivamente na Aba 2 (Remessa CNAB).
+   - Botão "Verificar Atualização" posicionado no canto inferior da tela de Novidades.
+   - Ícones vetorizados nativos em Java 2D nos botões de ação e nas abas.
+
+5. Nomenclatura e Tipos de Importação:
+   - Aba 3 renomeada para "Importação Contábil e Financeiro".
+   - Adicionadas as novas modalidades: "Caixa", "Custos" e "Patrimônio".
+
+----------------------------------------------------------------------------------------------------
+2. AMBIENTE DE HOMOLOGAÇÃO LOCAL
+----------------------------------------------------------------------------------------------------
+- Versão: v3.1.1
+- Pasta exclusiva criada: "Validador_v3.1.1"
+- Executáveis no Desktop: "Validador_ERP_SOUL_MV.jar" e "Validador_ERP.bat".
+- A rede pública (P:\Validador_Dados) e o Google Drive NÃO foram atualizados para que você teste primeiro.
+====================================================================================================
