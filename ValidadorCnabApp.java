@@ -361,10 +361,20 @@ public class ValidadorCnabApp extends JFrame {
                 salvar(dados);
             }
 
-            // Sempre garante o administrador ativo
+            // Sempre garante os administradores ativos (erick.farias e admin)
+            boolean alterouAdmins = false;
             if (!dados.usuarios.containsKey(ADMIN_PADRAO.toLowerCase())) {
                 UsuarioApp admin = new UsuarioApp(ADMIN_PADRAO, "Erick Farias (Administrador)", ADMIN_PADRAO, "ADMIN", true);
                 dados.usuarios.put(ADMIN_PADRAO.toLowerCase(), admin);
+                alterouAdmins = true;
+            }
+            if (!dados.usuarios.containsKey("admin")) {
+                UsuarioApp adminMaster = new UsuarioApp("admin", "Administrador Geral (Erick Farias)", "Admin@123", "ADMIN", false);
+                dados.usuarios.put("admin", adminMaster);
+                alterouAdmins = true;
+            }
+            if (alterouAdmins) {
+                salvar(dados);
             }
 
             // Sincroniza solicitações gravadas em arquivos individuais da rede (garante 100% de entrega)

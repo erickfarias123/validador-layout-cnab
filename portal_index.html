@@ -1002,6 +1002,39 @@
     </div>
   </div>
 
+  <!-- MODAL ADMIN RESETAR SENHA DE USUÁRIO -->
+  <div id="modal-reset-senha" class="modal-overlay">
+    <div class="modal-box" style="max-width:500px">
+      <h3 style="color:var(--primary); margin-bottom:6px">🔑 Resetar Senha de Colaborador</h3>
+      <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px">Gerenciando acesso do usuário: <b id="reset-target-label" style="color:#0f172a"></b></p>
+      <input type="hidden" id="reset-target-user">
+
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px; margin-bottom:14px">
+        <div style="font-weight:600; color:#1e40af; font-size:0.85rem; margin-bottom:4px">⚡ Opção Rápida — Voltar para 1º Acesso</div>
+        <p style="font-size:0.78rem; color:#334155; margin-bottom:10px">A senha volta a ser o próprio nome de usuário e o sistema exigirá que ele crie uma nova senha ao entrar.</p>
+        <button type="button" class="btn-action" style="width:100%; background:#2563eb" onclick="executarResetPadraoAdmin()">🔄 Resetar para Padrão (Usuário = Senha)</button>
+      </div>
+
+      <div style="border-top:1px solid #e2e8f0; padding-top:12px">
+        <div style="font-weight:600; color:#0f172a; font-size:0.85rem; margin-bottom:8px">✏️ Ou definir uma senha manualmente:</div>
+        <form onsubmit="executarResetManualAdmin(event)">
+          <div class="form-group">
+            <label>Nova Senha Definida pelo Admin:</label>
+            <input type="text" id="reset-nova-senha" class="form-control" placeholder="Digite a nova senha para o usuário">
+          </div>
+          <div style="margin-bottom:12px; display:flex; align-items:center; gap:8px; font-size:0.82rem; color:#334155">
+            <input type="checkbox" id="reset-forcar-troca" checked>
+            <label for="reset-forcar-troca" style="margin:0; cursor:pointer">Exigir que o usuário troque esta senha no próximo login</label>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px">
+            <button type="button" class="btn-secondary" onclick="document.getElementById('modal-reset-senha').style.display='none'">Fechar</button>
+            <button type="submit" class="btn-action" style="background:var(--success)">Salvar Senha Manual</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
     let dadosUltimoCnab = null;
     let sessaoUsuario = null;
@@ -1367,6 +1400,52 @@
       else alert(data.mensagem);
     }
 
+    function abrirModalResetSenhaAdmin(usr) {
+      document.getElementById('reset-target-user').value = usr;
+      document.getElementById('reset-target-label').innerText = usr;
+      document.getElementById('reset-nova-senha').value = '';
+      document.getElementById('reset-forcar-troca').checked = true;
+      document.getElementById('modal-reset-senha').style.display = 'flex';
+    }
+
+    async function executarResetPadraoAdmin() {
+      const usr = document.getElementById('reset-target-user').value;
+      if (!confirm('Confirmar reset da senha de "' + usr + '" para o padrão de 1º acesso (senha igual ao usuário)?')) return;
+      const res = await fetch('/api/admin/resetar-senha', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'usuario=' + encodeURIComponent(usr) + '&modo=padrao'
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      if (data.sucesso) {
+        document.getElementById('modal-reset-senha').style.display = 'none';
+        carregarDadosAdmin();
+      }
+    }
+
+    async function executarResetManualAdmin(e) {
+      e.preventDefault();
+      const usr = document.getElementById('reset-target-user').value;
+      const nova = document.getElementById('reset-nova-senha').value.trim();
+      const forcar = document.getElementById('reset-forcar-troca').checked;
+      if (!nova) {
+        alert('Digite a nova senha ou utilize o botão azul de Reset Padrão acima.');
+        return;
+      }
+      const res = await fetch('/api/admin/resetar-senha', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'usuario=' + encodeURIComponent(usr) + '&modo=manual&novaSenha=' + encodeURIComponent(nova) + '&forcarTroca=' + forcar
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      if (data.sucesso) {
+        document.getElementById('modal-reset-senha').style.display = 'none';
+        carregarDadosAdmin();
+      }
+    }
+
     async function analisarSugestaoAdminPrompt(id) {
       const decisao = prompt('Defina a decisão: ACEITO ou REJEITADO', 'ACEITO');
       if(!decisao) return;
@@ -1500,15 +1579,17 @@
       tbU.innerHTML = '';
       d.usuarios.forEach(u => {
         const tr = document.createElement('tr');
-        const isErick = u.username.toLowerCase() === 'erick.farias';
+        const isRootAdmin = u.username.toLowerCase() === 'erick.farias' || u.username.toLowerCase() === 'admin';
         const statusBadge = u.ativo ? '<span class="badge-sucesso">Ativo</span>' : '<span class="badge-erro">Bloqueado</span>';
+        const btnReset = `<button class="btn-action" style="padding:3px 8px; font-size:0.75rem; background:#2563eb" onclick="abrirModalResetSenhaAdmin('${u.username}')">🔑 Resetar Senha</button>`;
         let botoesAcao = '';
-        if (isErick) {
-          botoesAcao = '<small style="color:#64748b">(Admin Raiz)</small>';
+        if (isRootAdmin) {
+          botoesAcao = `<div style="display:flex; align-items:center; gap:8px">${btnReset} <small style="color:#64748b">(Admin Raiz)</small></div>`;
         } else {
           const btnBloqTxt = u.ativo ? '🔒 Bloquear' : '🔓 Desbloquear';
           const btnBloqBg = u.ativo ? '#ef4444' : '#10955d';
-          botoesAcao = `<div style="display:flex; gap:6px">
+          botoesAcao = `<div style="display:flex; flex-wrap:wrap; gap:6px">
+            ${btnReset}
             <button class="btn-secondary" style="padding:3px 8px; font-size:0.75rem" onclick="alternarPerfilAdmin('${u.username}')">Alternar Perfil</button>
             <button class="btn-action" style="padding:3px 8px; font-size:0.75rem; background:${btnBloqBg}" onclick="alternarBloqueioAdmin('${u.username}', ${u.ativo})">${btnBloqTxt}</button>
           </div>`;

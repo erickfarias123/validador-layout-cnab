@@ -56,6 +56,7 @@ public class ValidadorWebServer {
             server.createContext("/api/admin/aprovar-solicitacao", new AdminAprovarSolicitacaoApiHandler());
             server.createContext("/api/admin/rejeitar-solicitacao", new AdminRejeitarSolicitacaoApiHandler());
             server.createContext("/api/admin/alternar-bloqueio", new AdminAlternarBloqueioApiHandler());
+            server.createContext("/api/admin/resetar-senha", new AdminResetarSenhaApiHandler());
             server.createContext("/api/update-check", new UpdateCheckApiHandler());
             server.createContext("/api/executar-update", new ExecutarUpdateApiHandler());
             server.createContext("/api/trocar-senha", new TrocarSenhaApiHandler());
@@ -379,8 +380,8 @@ public class ValidadorWebServer {
                 String body = lerStream(exchange.getRequestBody());
                 Map<String, String> params = parseFormBody(body);
                 String userAlvo = params.get("usuario");
-                if (userAlvo == null || userAlvo.equalsIgnoreCase("erick.farias")) {
-                    enviarRespostaJson(exchange, 400, "{\"sucesso\":false,\"mensagem\":\"O administrador raiz (erick.farias) nao pode ter o perfil alterado.\"}");
+                if (userAlvo == null || userAlvo.equalsIgnoreCase("erick.farias") || userAlvo.equalsIgnoreCase("admin")) {
+                    enviarRespostaJson(exchange, 400, "{\"sucesso\":false,\"mensagem\":\"Os administradores raiz (admin / erick.farias) nao podem ter o perfil alterado.\"}");
                     return;
                 }
                 ValidadorCnabApp.DadosControle d = ValidadorCnabApp.ControleAcessoManager.carregar();
@@ -634,8 +635,8 @@ public class ValidadorWebServer {
                 Map<String, String> p = parseFormBody(body);
                 String user = p.get("usuario");
 
-                if (user == null || user.equalsIgnoreCase("erick.farias")) {
-                    enviarRespostaJson(exchange, 400, "{\"sucesso\":false,\"mensagem\":\"O administrador raiz (erick.farias) nao pode ser bloqueado.\"}");
+                if (user == null || user.equalsIgnoreCase("erick.farias") || user.equalsIgnoreCase("admin")) {
+                    enviarRespostaJson(exchange, 400, "{\"sucesso\":false,\"mensagem\":\"Os administradores raiz (admin / erick.farias) nao podem ser bloqueados.\"}");
                     return;
                 }
                 user = user.trim().toLowerCase();
@@ -650,6 +651,72 @@ public class ValidadorWebServer {
                     enviarRespostaJson(exchange, 200, "{\"sucesso\":true,\"ativo\":" + u.ativo + ",\"mensagem\":\"Usuario " + user + " " + acao.toLowerCase() + " com sucesso!\"}");
                 } else {
                     enviarRespostaJson(exchange, 404, "{\"sucesso\":false,\"mensagem\":\"Usuario nao encontrado.\"}");
+                }
+            } catch (Exception ex) {
+                enviarRespostaJson(exchange, 500, "{\"sucesso\":false,\"mensagem\":\"" + escapeJson(ex.getMessage()) + "\"}");
+            }
+        }
+    }
+
+    static class AdminResetarSenhaApiHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            String adminUser = obterUsuarioDaRequisicao(exchange);
+            if (!isUsuarioAdmin(adminUser)) {
+                enviarRespostaJson(exchange, 403, "{\"sucesso\":false,\"mensagem\":\"Acesso negado.\"}");
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                enviarRespostaJson(exchange, 405, "{\"sucesso\":false,\"mensagem\":\"Metodo nao permitido.\"}");
+                return;
+            }
+            try {
+                String body = lerStream(exchange.getRequestBody());
+                Map<String, String> p = parseFormBody(body);
+                String user = p.get("usuario");
+                String modo = p.getOrDefault("modo", "padrao");
+                String novaSenha = p.getOrDefault("novaSenha", "");
+                boolean forcarTroca = Boolean.parseBoolean(p.getOrDefault("forcarTroca", "true"));
+
+                if (user == null || user.trim().isEmpty()) {
+                    enviarRespostaJson(exchange, 400, "{\"sucesso\":false,\"mensagem\":\"Informe o usuario para resetar a senha.\"}");
+                    return;
+                }
+                user = user.trim().toLowerCase();
+
+                ValidadorCnabApp.DadosControle d = ValidadorCnabApp.ControleAcessoManager.carregar();
+                ValidadorCnabApp.UsuarioApp u = d.usuarios.get(user);
+                if (u == null) {
+                    enviarRespostaJson(exchange, 404, "{\"sucesso\":false,\"mensagem\":\"Usuario nao encontrado.\"}");
+                    return;
+                }
+
+                if ("manual".equalsIgnoreCase(modo)) {
+                    if (novaSenha == null || novaSenha.trim().length() < 4) {
+                        enviarRespostaJson(exchange, 400, "{\"sucesso\":false,\"mensagem\":\"Informe uma nova senha com pelo menos 4 caracteres.\"}");
+                        return;
+                    }
+                    u.senhaHash = ValidadorCnabApp.gerarHashSha256(novaSenha.trim());
+                    u.forcarTrocaSenha = forcarTroca;
+                    u.ativo = true;
+                    ValidadorCnabApp.ControleAcessoManager.salvar(d);
+                    ValidadorCnabApp.ControleAcessoManager.registrarLog(adminUser, "ADMIN_RESETOU_SENHA_MANUAL_WEB", u.username + " (forcarTroca=" + forcarTroca + ")");
+                    if (!user.equalsIgnoreCase(adminUser)) {
+                        String uTarget = u.username;
+                        sessoesAtivas.values().removeIf(usr -> usr.equalsIgnoreCase(uTarget));
+                    }
+                    enviarRespostaJson(exchange, 200, "{\"sucesso\":true,\"mensagem\":\"Senha do usuario '" + u.username + "' redefinida com sucesso!\"}");
+                } else {
+                    u.senhaHash = ValidadorCnabApp.gerarHashSha256(u.username);
+                    u.forcarTrocaSenha = true;
+                    u.ativo = true;
+                    ValidadorCnabApp.ControleAcessoManager.salvar(d);
+                    ValidadorCnabApp.ControleAcessoManager.registrarLog(adminUser, "ADMIN_RESETOU_SENHA_PADRAO_WEB", u.username + " -> padrao 1o acesso");
+                    if (!user.equalsIgnoreCase(adminUser)) {
+                        String uTarget = u.username;
+                        sessoesAtivas.values().removeIf(usr -> usr.equalsIgnoreCase(uTarget));
+                    }
+                    enviarRespostaJson(exchange, 200, "{\"sucesso\":true,\"mensagem\":\"Senha do usuario '" + u.username + "' resetada para o padrao! No proximo acesso ele deve digitar o proprio usuario (" + u.username + ") e cadastrar uma nova senha.\"}");
                 }
             } catch (Exception ex) {
                 enviarRespostaJson(exchange, 500, "{\"sucesso\":false,\"mensagem\":\"" + escapeJson(ex.getMessage()) + "\"}");
