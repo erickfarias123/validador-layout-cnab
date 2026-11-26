@@ -517,7 +517,9 @@ public class ValidadorCnabApp extends JFrame {
                                     if (user != null && !user.trim().isEmpty()) {
                                         user = user.trim().toLowerCase();
                                         if (!d.usuarios.containsKey(user)) {
-                                            d.solicitacoesPendentes.put(user, (dt != null ? dt : "-") + "|Sessao_Ativa");
+                                            if (!d.solicitacoesPendentes.containsKey(user)) {
+                                                d.solicitacoesPendentes.put(user, (dt != null ? dt : "-") + "|Sessao_Ativa");
+                                            }
                                         } else {
                                             f.delete();
                                         }

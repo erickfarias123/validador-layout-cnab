@@ -518,6 +518,7 @@ public class ValidadorWebServer {
                 ValidadorCnabApp.UsuarioApp novo = new ValidadorCnabApp.UsuarioApp(user, nome.trim(), user, perfil, true);
                 d.usuarios.put(user, novo);
                 d.solicitacoesPendentes.remove(user);
+                ValidadorCnabApp.ControleAcessoManager.removerArquivoSolicitacao(user);
                 ValidadorCnabApp.ControleAcessoManager.salvar(d);
                 ValidadorCnabApp.ControleAcessoManager.registrarLog(adminUser, "USUARIO_CADASTRADO_WEB", user + " (" + perfil + ")");
 
@@ -578,6 +579,7 @@ public class ValidadorWebServer {
                 ValidadorCnabApp.UsuarioApp novo = new ValidadorCnabApp.UsuarioApp(user, nome.trim(), user, "USER", true);
                 d.usuarios.put(user, novo);
                 d.solicitacoesPendentes.remove(user);
+                ValidadorCnabApp.ControleAcessoManager.removerArquivoSolicitacao(user);
                 ValidadorCnabApp.ControleAcessoManager.salvar(d);
                 ValidadorCnabApp.ControleAcessoManager.registrarLog(adminUser, "SOLICITACAO_APROVADA_WEB", "Aprovou: " + user);
 
@@ -612,6 +614,7 @@ public class ValidadorWebServer {
 
                 ValidadorCnabApp.DadosControle d = ValidadorCnabApp.ControleAcessoManager.carregar();
                 d.solicitacoesPendentes.remove(user);
+                ValidadorCnabApp.ControleAcessoManager.removerArquivoSolicitacao(user);
                 ValidadorCnabApp.ControleAcessoManager.salvar(d);
                 ValidadorCnabApp.ControleAcessoManager.registrarLog(adminUser, "SOLICITACAO_REJEITADA_WEB", "Rejeitou: " + user);
 
@@ -1076,6 +1079,7 @@ public class ValidadorWebServer {
         public void handle(HttpExchange exchange) throws IOException {
             byte[] bytes = lerHtmlPortal();
             exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+            exchange.getResponseHeaders().set("Cache-Control", "no-store, no-cache, must-revalidate");
             exchange.sendResponseHeaders(200, bytes.length);
             try (OutputStream os = exchange.getResponseBody()) { os.write(bytes); }
         }
@@ -1185,6 +1189,7 @@ public class ValidadorWebServer {
     private static void enviarRespostaJson(HttpExchange exchange, int status, String json) throws IOException {
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+        exchange.getResponseHeaders().set("Cache-Control", "no-store, no-cache, must-revalidate");
         exchange.sendResponseHeaders(status, bytes.length);
         try (OutputStream os = exchange.getResponseBody()) {
             os.write(bytes);

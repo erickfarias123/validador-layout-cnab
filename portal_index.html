@@ -350,10 +350,10 @@
 
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.55);
+      background: rgba(0,0,0,0.62);
       display: none; justify-content: center; align-items: center;
-      z-index: 1000;
-      backdrop-filter: blur(2px);
+      z-index: 20000;
+      backdrop-filter: blur(3px);
     }
     .modal-box {
       background: white;
@@ -379,6 +379,7 @@
     .form-control:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(0,136,255,0.15); }
     .alert-box { padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem; display: none; }
     .alert-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
 
     /* Tela de Login Centralizada */
     .login-wrapper {
@@ -419,6 +420,7 @@
         <p>Portal Corporativo & Gestão de Projetos</p>
       </div>
       <div id="login-error" class="alert-box alert-danger"></div>
+      <div id="login-success" class="alert-box alert-success"></div>
       <form onsubmit="fazerLoginWeb(event)">
         <div class="form-group">
           <label>Usuário de Rede / Windows:</label>
@@ -559,7 +561,7 @@
             <span class="sub-arrow">▶</span>
           </div>
           <div class="nav-subitem" onclick="switchTab('admin')">
-            <span>📩 Solicitações Pendentes</span>
+            <span>📩 Solicitações Pendentes <span id="badge-solic-count" style="display:none; background:#ef4444; color:#fff; border-radius:10px; padding:1px 7px; font-size:0.7rem; font-weight:700; margin-left:4px">0</span></span>
             <span class="sub-arrow">▶</span>
           </div>
           <div class="nav-subitem" onclick="switchTab('admin')">
@@ -843,7 +845,10 @@
             <thead><tr><th>Usuário</th><th>Nome Completo</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead>
             <tbody></tbody>
           </table>
-          <h4 style="color:var(--primary); margin:24px 0 8px 0">📩 Solicitações de Acesso Pendentes</h4>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:24px 0 8px 0">
+            <h4 style="color:var(--primary); margin:0">📩 Solicitações de Acesso Pendentes</h4>
+            <button class="btn-secondary" style="padding:4px 10px; font-size:0.78rem" onclick="carregarDadosAdmin()">🔄 Atualizar Fila</button>
+          </div>
           <table id="tbl-admin-solic">
             <thead><tr><th>Usuário</th><th>Dados (Data / E-mail Corporativo / Nome)</th><th>Ação</th></tr></thead>
             <tbody></tbody>
@@ -921,6 +926,7 @@
     <div class="modal-box" style="max-width:480px">
       <h3 style="color:var(--primary); margin-bottom:10px">📩 Solicitar Liberação de Acesso</h3>
       <p style="font-size:0.85rem; color:#64748b; margin-bottom:14px">Preencha seus dados corporativos para que o administrador (Erick Farias) libere seu acesso.</p>
+      <div id="solic-msg-box" class="alert-box"></div>
       <form onsubmit="enviarSolicitacaoAcessoWeb(event)">
         <div class="form-group">
           <label>Usuário de Rede (Windows):</label>
@@ -1051,7 +1057,11 @@
           
           if (d.perfil === 'ADMIN') {
             document.getElementById('side-admin-section').style.display = 'block';
+            carregarDadosAdmin();
+          } else {
+            document.getElementById('side-admin-section').style.display = 'none';
           }
+          document.getElementById('modal-solicitar').style.display = 'none';
           switchTab('novidades');
         } else {
           document.getElementById('view-login').style.display = 'flex';
@@ -1286,8 +1296,14 @@
     }
 
     function abrirModalSolicitarAcesso(userPre) {
-      if(userPre) document.getElementById('solic-user').value = userPre;
+      const loginDigitado = document.getElementById('inp-user') ? document.getElementById('inp-user').value.trim() : '';
+      document.getElementById('solic-user').value = userPre || loginDigitado || '';
+      document.getElementById('solic-email').value = '';
+      document.getElementById('solic-nome').value = '';
+      const msgBox = document.getElementById('solic-msg-box');
+      if (msgBox) { msgBox.style.display = 'none'; msgBox.innerText = ''; }
       document.getElementById('modal-solicitar').style.display = 'flex';
+      setTimeout(() => document.getElementById('solic-user').focus(), 80);
     }
 
     function abrirModalNovoUsuario() {
@@ -1329,18 +1345,41 @@
 
     async function enviarSolicitacaoAcessoWeb(e) {
       e.preventDefault();
-      const u = document.getElementById('solic-user').value;
-      const em = document.getElementById('solic-email').value;
-      const n = document.getElementById('solic-nome').value;
-      const res = await fetch('/api/solicitar-acesso', {
-        method:'POST',
-        headers:{'Content-Type':'application/x-www-form-urlencoded'},
-        body:'usuario=' + encodeURIComponent(u) + '&email=' + encodeURIComponent(em) + '&nome=' + encodeURIComponent(n)
-      });
-      const data = await res.json();
-      alert(data.mensagem);
-      if(data.sucesso) {
-        document.getElementById('modal-solicitar').style.display = 'none';
+      const u = document.getElementById('solic-user').value.trim();
+      const em = document.getElementById('solic-email').value.trim();
+      const n = document.getElementById('solic-nome').value.trim();
+      const msgBox = document.getElementById('solic-msg-box');
+      try {
+        const res = await fetch('/api/solicitar-acesso', {
+          method:'POST',
+          headers:{'Content-Type':'application/x-www-form-urlencoded'},
+          body:'usuario=' + encodeURIComponent(u) + '&email=' + encodeURIComponent(em) + '&nome=' + encodeURIComponent(n)
+        });
+        const data = await res.json();
+        if (data.sucesso) {
+          document.getElementById('modal-solicitar').style.display = 'none';
+          const okBox = document.getElementById('login-success');
+          const errBox = document.getElementById('login-error');
+          if (errBox) errBox.style.display = 'none';
+          if (okBox) {
+            okBox.innerText = '✔ ' + data.mensagem;
+            okBox.style.display = 'block';
+          }
+          alert('✔ ' + data.mensagem);
+          if (sessaoUsuario && sessaoUsuario.perfil === 'ADMIN') {
+            carregarDadosAdmin();
+          }
+        } else {
+          if (msgBox) {
+            msgBox.className = 'alert-box alert-danger';
+            msgBox.innerText = data.mensagem || 'Não foi possível registrar a solicitação.';
+            msgBox.style.display = 'block';
+          } else {
+            alert(data.mensagem);
+          }
+        }
+      } catch (err) {
+        alert('Erro de comunicação ao enviar solicitação. Tente novamente.');
       }
     }
 
@@ -1369,6 +1408,18 @@
         method:'POST',
         headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:'usuario=' + encodeURIComponent(usr) + '&nome=' + encodeURIComponent(nome)
+      });
+      const data = await res.json();
+      alert(data.mensagem);
+      carregarDadosAdmin();
+    }
+
+    async function rejeitarSolicitacaoAdminWeb(usr) {
+      if(!confirm('Deseja recusar e remover a solicitação pendente do usuário "' + usr + '"?')) return;
+      const res = await fetch('/api/admin/rejeitar-solicitacao', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'usuario=' + encodeURIComponent(usr)
       });
       const data = await res.json();
       alert(data.mensagem);
@@ -1609,15 +1660,21 @@
       if(resSol.status === 200) {
         const dataSol = await resSol.json();
         const tbSol = document.querySelector('#tbl-admin-solic tbody');
+        const badgeSol = document.getElementById('badge-solic-count');
+        const qtdSol = (dataSol.solicitacoes && dataSol.solicitacoes.length) ? dataSol.solicitacoes.length : 0;
+        if (badgeSol) {
+          badgeSol.innerText = qtdSol;
+          badgeSol.style.display = qtdSol > 0 ? 'inline-block' : 'none';
+        }
         tbSol.innerHTML = '';
-        if(!dataSol.solicitacoes || dataSol.solicitacoes.length === 0) {
+        if(qtdSol === 0) {
           tbSol.innerHTML = '<tr><td colspan="3" style="color:#64748b; text-align:center">Nenhuma solicitação de acesso pendente no momento.</td></tr>';
         } else {
           dataSol.solicitacoes.forEach(sol => {
             const tr = document.createElement('tr');
             const parts = sol.info.split('|');
-            const nomePart = parts.length >= 3 ? parts[2].trim() : sol.usuario;
-            tr.innerHTML = `<td><b>${sol.usuario}</b></td><td>${sol.info}</td><td><button class="btn-action" style="padding:3px 10px; font-size:0.75rem; background:var(--success)" onclick="aprovarSolicitacaoAdminWeb('${sol.usuario}', '${nomePart}')">✔ Aprovar Acesso</button></td>`;
+            const nomePart = (parts.length >= 3 ? parts[2].trim() : sol.usuario).replace(/'/g, "\\'");
+            tr.innerHTML = `<td><b>${sol.usuario}</b></td><td>${sol.info}</td><td><div style="display:flex; gap:6px"><button class="btn-action" style="padding:3px 10px; font-size:0.75rem; background:var(--success)" onclick="aprovarSolicitacaoAdminWeb('${sol.usuario}', '${nomePart}')">✔ Aprovar Acesso</button><button class="btn-action" style="padding:3px 10px; font-size:0.75rem; background:#ef4444" onclick="rejeitarSolicitacaoAdminWeb('${sol.usuario}')">✖ Recusar</button></div></td>`;
             tbSol.appendChild(tr);
           });
         }
